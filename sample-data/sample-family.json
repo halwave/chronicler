@@ -1,7 +1,6 @@
 {
   "meta": {
-    "title": "Sample Family Tree",
-    "schemaVersion": "1.3"
+    "title": "Sample Family Tree"
   },
   "people": {
     "p1": {

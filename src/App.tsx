@@ -1,22 +1,24 @@
-import { useState } from 'react'
+import { useState, type JSX } from 'react'
 import { Background, Controls, ReactFlow, type Node } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import sampleFamily from '../sample-data/sample-family.json'
+import { validateFamilyInput, type FamilyValidationResult } from './data/loader.ts'
 import './App.css'
-import { validateFamilyData } from './schema/family.ts'
 
 const nodes: Node[] = [
   {
-    id: 'phase-0',
+    id: 'canvas-ready',
     position: { x: 0, y: 0 },
     data: { label: 'Interactive graph canvas ready' },
     type: 'input',
   },
 ]
 
-function App() {
-  const [sampleResult] = useState(() => validateFamilyData(sampleFamily))
-  const sampleSummary = sampleResult.success
+function App(): JSX.Element {
+  const [sampleResult] = useState<FamilyValidationResult>(() =>
+    validateFamilyInput(sampleFamily),
+  )
+  const sampleSummary: string = sampleResult.success
     ? `${sampleResult.data.meta.title}: ${Object.keys(sampleResult.data.people).length} people validated.`
     : `Sample data validation failed: ${sampleResult.errors.map((issue) => `${issue.path}: ${issue.message}`).join('; ')}`
 

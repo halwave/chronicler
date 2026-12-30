@@ -22,8 +22,7 @@ To avoid circular references and support multi-parent/remarriage scenarios, repr
 ```json
 {
   "meta": {
-    "title": "Sample Family Tree",
-    "schemaVersion": "1.3"
+    "title": "Sample Family Tree"
   },
   "people": {
     "p1": {
@@ -254,7 +253,7 @@ To avoid circular references and support multi-parent/remarriage scenarios, repr
 
 ### Rules
 
-The top-level object contains `meta`, `people`, `unions`, and `parentLinks`. `meta.title` and `meta.schemaVersion` are required. The supported `meta.schemaVersion` is `1.3`; reject unsupported versions with a clear error. The `people` and `unions` records are ID-keyed objects; each record's `id` must match its key.
+The top-level object contains `meta`, `people`, `unions`, and `parentLinks`. `meta.title` is required. The `people` and `unions` records are ID-keyed objects; each record's `id` must match its key.
 
 `parentLinks` is the sole source of parent-child relationships; unions do not contain a `children` list.
 
@@ -312,13 +311,15 @@ Goal: Define the normalized data contract and load synthetic data safely.
 
 Create sample-data/sample-family.json with a small multi-generational family (include at least one remarriage or multi-child union).
 
-Define Zod schemas and inferred TypeScript types in src/schema/family.ts.
+Define Zod schemas and inferred TypeScript types in src/family/schema.ts.
 
-Write a loader/validator utility that checks:
+Implement separate schema and data validation:
 
-JSON shape via Zod.
+Schema validation checks JSON shape via Zod, with malformed individual records reported as warnings when they can be omitted safely.
 
-Referential integrity for union partners and parent links, including optional union references.
+Data validation checks referential integrity for union partners and parent links, including optional union references.
+
+Use src/family/schemaValidator.ts for file-schema validation, src/family/validator.ts for data integrity rules, and src/data/loader.ts to parse and orchestrate them.
 
 Surface clear, readable errors for unusable input and warnings for recoverable invalid records or relationships.
 

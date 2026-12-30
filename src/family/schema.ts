@@ -1,0 +1,62 @@
+import { z } from 'zod'
+import { parentLinkKindSchema, unionStatusSchema } from './enums.ts'
+
+const idSchema: z.ZodString = z.string().min(1)
+const dateSchema: z.ZodISODate = z.iso.date()
+
+function isIdRecord(value: unknown): value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
+  const prototype = Object.getPrototypeOf(value)
+  return prototype === Object.prototype || prototype === null
+}
+
+export const familyMetaSchema = z.object({
+  title: z.string().min(1),
+})
+
+export const personSchema = z.object({
+  id: idSchema,
+  name: z.string().min(1),
+  birthDate: dateSchema,
+  deathDate: dateSchema.nullable().optional(),
+  avatar: z.string().optional(),
+  bio: z.string().optional(),
+})
+
+export const unionSchema = z.object({
+  id: idSchema,
+  partners: z.tuple([idSchema, idSchema]),
+  status: unionStatusSchema,
+  startDate: dateSchema,
+  endDate: dateSchema.nullable(),
+})
+
+export const parentLinkSchema = z.object({
+  parentId: idSchema,
+  childId: idSchema,
+  unionId: idSchema.optional(),
+  kind: parentLinkKindSchema,
+})
+
+const idRecordSchema = z.custom<Record<string, unknown>>(isIdRecord, {
+  message: 'Expected an object keyed by IDs.',
+})
+
+export const familyEnvelopeSchema = z.object({
+  meta: familyMetaSchema,
+  people: idRecordSchema,
+  unions: idRecordSchema,
+  parentLinks: z.array(z.unknown()),
+})
+
+export type Person = z.infer<typeof personSchema>
+export type FamilyUnion = z.infer<typeof unionSchema>
+export type ParentLink = z.infer<typeof parentLinkSchema>
+export type FamilyMeta = z.infer<typeof familyMetaSchema>
+
+export interface FamilyData {
+  meta: FamilyMeta
+  people: Record<string, Person>
+  unions: Record<string, FamilyUnion>
+  parentLinks: ParentLink[]
+}
