@@ -9,7 +9,7 @@ import {
   type NodeTypes,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { Group, Paper, Stack, Text } from '@mantine/core'
+import { Box, Center, Group, Paper, Stack, Text } from '@mantine/core'
 import type { FamilyData } from '../../family/schema.ts'
 import { layoutFamilyGraph } from '../../services/layoutFamilyGraph.ts'
 import type {
@@ -74,16 +74,32 @@ export function FamilyGraph({
   }, [avatarUrls, data, setEdges, setNodes])
 
   return (
-    <section aria-label="Family graph" className="family-graph">
+    <Paper
+      aria-label="Family graph"
+      bg="gray.0"
+      className="family-graph"
+      component="section"
+      h="min(78vh, 820px)"
+      mih={420}
+      miw={0}
+      pos="relative"
+      radius="md"
+      style={{ overflow: 'hidden' }}
+      withBorder
+    >
       {graphState.status === 'loading' && (
-        <p aria-live="polite" className="graph-message">
-          Laying out family graph...
-        </p>
+        <Center inset={0} pos="absolute">
+          <Text aria-live="polite" c="dimmed">
+            Laying out family graph...
+          </Text>
+        </Center>
       )}
       {graphState.status === 'error' && (
-        <p className="graph-message graph-message--error" role="alert">
-          Could not lay out family graph: {graphState.message}
-        </p>
+        <Center inset={0} p="md" pos="absolute">
+          <Text c="red.8" maw="36rem" role="alert" ta="center" w="90%">
+            Could not lay out family graph: {graphState.message}
+          </Text>
+        </Center>
       )}
       {graphState.status === 'ready' && (
         <ReactFlow
@@ -105,7 +121,7 @@ export function FamilyGraph({
           panOnDrag
           zoomOnScroll
         >
-          <Background color="var(--family-graph-grid-color)" gap={24} size={1} />
+          <Background color="var(--mantine-color-gray-3)" gap={24} size={1} />
           <Controls showInteractive={false} />
           <Panel position="top-left">
             <Paper
@@ -118,11 +134,21 @@ export function FamilyGraph({
             >
               <Stack gap={4}>
                 <Group gap="xs">
-                  <span className="family-graph__legend-line" />
+                  <Box
+                    style={{
+                      borderTop: '2px solid var(--mantine-color-gray-6)',
+                    }}
+                    w="1.5rem"
+                  />
                   <Text size="xs">Biological</Text>
                 </Group>
                 <Group gap="xs">
-                  <span className="family-graph__legend-line family-graph__legend-line--other" />
+                  <Box
+                    style={{
+                      borderTop: '2px dotted var(--mantine-color-gray-6)',
+                    }}
+                    w="1.5rem"
+                  />
                   <Text size="xs">Non-biological</Text>
                 </Group>
               </Stack>
@@ -131,6 +157,6 @@ export function FamilyGraph({
           <GraphSelectionController selectedPersonId={selectedPersonId} />
         </ReactFlow>
       )}
-    </section>
+    </Paper>
   )
 }
