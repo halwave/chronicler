@@ -6,7 +6,7 @@ A React application for visualizing and exploring family relationship node graph
 
 - **Public repo:** Contains only the application code, build tooling, documentation, and synthetic sample data.
 - **Private data:** All data loading of real family records and media assets happens client-side from local files.
-- **Persistence:** The most recently imported family and matched avatar images are stored in the browser's IndexedDB and restored on later visits. This browser-local data is not added to the repository or sent over the network; it is not encrypted by the app and can be removed by clearing site data.
+- **Persistence:** The most recently imported family and matched avatar images are stored in the browser's IndexedDB and restored on later visits. This browser-local data is not added to the repository or sent over the network; it is not encrypted by the app and can be removed with **Forget saved copy** or by clearing site data.
 
 ## 2. Core Tech Stack
 

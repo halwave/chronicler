@@ -9,7 +9,11 @@ import {
   revokeAvatarUrls,
 } from '../services/createAvatarAssets.ts'
 import { toValidationIssue } from '../services/errorService.ts'
-import { loadLastFamily, saveLastFamily } from '../services/familyPersistence.ts'
+import {
+  clearLastFamily,
+  loadLastFamily,
+  saveLastFamily,
+} from '../services/familyPersistence.ts'
 import { readFamilyFolder } from '../services/readFamilyFolder.ts'
 import {
   createStandaloneFamilyHtml,
@@ -36,6 +40,7 @@ export interface FamilyWorkspace {
   notice: FamilyNotice | undefined
   onFamilyFolderSelected: (files: File[]) => void
   onExportFamily: () => void
+  onForgetSavedFamily: () => void
   onSelectedPersonChange: (personId: string | null) => void
   onCloseSelectedPerson: () => void
 }
@@ -321,6 +326,37 @@ export function useFamilyWorkspace(): FamilyWorkspace {
     }
   }
 
+  async function forgetSavedFamily(): Promise<void> {
+    const requestId = importRequestId.current + 1
+    importRequestId.current = requestId
+    publishNotice('loading', 'Removing the saved family from this browser...')
+
+    try {
+      await initialRestore.current
+      const clear = persistenceQueue.current
+        .catch(() => undefined)
+        .then(() => clearLastFamily())
+      persistenceQueue.current = clear
+      await clear
+    } catch (error: unknown) {
+      if (requestId !== importRequestId.current) return
+      publishNotice('error', 'Could not remove the saved family.', [
+        toValidationIssue(
+          error,
+          'savedFamily',
+          'The browser could not remove saved family data.',
+        ),
+      ])
+      return
+    }
+
+    if (requestId !== importRequestId.current) return
+    publishNotice(
+      'success',
+      'Removed the saved family from this browser. The current graph remains open.',
+    )
+  }
+
   const selectedPerson =
     familyData && selectedPersonId ? familyData.people[selectedPersonId] : undefined
   const selectedRelatives =
@@ -343,6 +379,9 @@ export function useFamilyWorkspace(): FamilyWorkspace {
     onFamilyFolderSelected: handleFamilyFolderSelected,
     onExportFamily: () => {
       void exportCurrentFamily()
+    },
+    onForgetSavedFamily: () => {
+      void forgetSavedFamily()
     },
     onSelectedPersonChange: setSelectedPersonId,
     onCloseSelectedPerson: () => setSelectedPersonId(null),

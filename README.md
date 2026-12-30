@@ -49,5 +49,7 @@ share the original family folder instead.
 ## Private files
 
 Keep real family JSON and media in local-only folders such as `data/private/`. These paths, private exports, and `*.family.json` / `*.family.html` files are Git-ignored. Do not put private media in `public/`: Vite can copy files from there into production output even when Git ignores them. Selected files are read locally and are not uploaded to a server.
+Use **Forget saved copy** to remove the automatically restored family and images
+from this browser while leaving the current graph open until you leave or reload.
 
 See [SPEC.md](./SPEC.md) for the data model and privacy requirements.

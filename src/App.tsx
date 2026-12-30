@@ -16,6 +16,7 @@ function App(): JSX.Element {
     onCloseSelectedPerson,
     onExportFamily,
     onFamilyFolderSelected,
+    onForgetSavedFamily,
     onSelectedPersonChange,
     selectedAvatarUrl,
     selectedPerson,
@@ -51,6 +52,7 @@ function App(): JSX.Element {
                   canExportFamily={Boolean(familyData)}
                   onExportFamily={onExportFamily}
                   onFamilyFolderSelected={onFamilyFolderSelected}
+                  onForgetSavedFamily={onForgetSavedFamily}
                 />
               </Paper>
             </>

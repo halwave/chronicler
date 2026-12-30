@@ -3,6 +3,7 @@ import { readFamilyFolder } from './readFamilyFolder.ts'
 
 describe('read family folder', () => {
   afterEach(() => {
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
 
@@ -25,14 +26,9 @@ describe('read family folder', () => {
     expect(result.errors[0]?.message).toContain('multiple JSON files')
   })
 
-  it('returns a structured failure when the browser cannot create a file reader', async () => {
-    vi.stubGlobal(
-      'FileReader',
-      class {
-        constructor() {
-          throw new Error('File reading is unavailable.')
-        }
-      },
+  it('returns a structured failure when the browser cannot read the file', async () => {
+    vi.spyOn(File.prototype, 'text').mockRejectedValue(
+      new Error('File reading is unavailable.'),
     )
 
     const result = await readFamilyFolder([new File(['{}'], 'family.json')])

@@ -87,6 +87,26 @@ function writeLastFamily(
   })
 }
 
+function deleteLastFamily(database: IDBDatabase): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction(objectStoreName, 'readwrite')
+
+    transaction.oncomplete = () => resolve()
+    transaction.onerror = () =>
+      reject(transaction.error ?? new Error('Could not clear saved family data.'))
+    transaction.onabort = () =>
+      reject(
+        transaction.error ?? new Error('Clearing saved family data was aborted.'),
+      )
+
+    try {
+      transaction.objectStore(objectStoreName).delete(lastFamilyKey)
+    } catch (error: unknown) {
+      reject(error)
+    }
+  })
+}
+
 export async function loadLastFamily(): Promise<PersistedFamily | undefined> {
   const database = await openDatabase()
 
@@ -97,6 +117,16 @@ export async function loadLastFamily(): Promise<PersistedFamily | undefined> {
       throw new Error('Saved family data has an unsupported format.')
     }
     return savedValue
+  } finally {
+    database.close()
+  }
+}
+
+export async function clearLastFamily(): Promise<void> {
+  const database = await openDatabase()
+
+  try {
+    await deleteLastFamily(database)
   } finally {
     database.close()
   }

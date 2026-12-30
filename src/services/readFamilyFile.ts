@@ -13,58 +13,16 @@ function fileReadFailure(
   }
 }
 
-export function readFamilyFile(file: File): Promise<FamilyValidationResult> {
-  return new Promise((resolve) => {
-    let reader: FileReader
-    try {
-      reader = new FileReader()
-    } catch (error: unknown) {
-      resolve(
-        fileReadFailure(
-          file,
-          error,
-          'The browser could not open this file for reading.',
-        ),
-      )
-      return
-    }
-
-    reader.onerror = () => {
-      resolve(
-        fileReadFailure(
-          file,
-          reader.error,
-          'The browser could not read this file.',
-        ),
-      )
-    }
-    reader.onabort = () => {
-      resolve(fileReadFailure(file, undefined, 'Reading this file was cancelled.'))
-    }
-    reader.onload = () => {
-      if (typeof reader.result !== 'string') {
-        resolve(
-          fileReadFailure(
-            file,
-            undefined,
-            'The browser did not return text for this file.',
-          ),
-        )
-        return
-      }
-      resolve(parseFamilyJson(reader.result))
-    }
-
-    try {
-      reader.readAsText(file)
-    } catch (error: unknown) {
-      resolve(
-        fileReadFailure(
-          file,
-          error,
-          'The browser could not read this file.',
-        ),
-      )
-    }
-  })
+export async function readFamilyFile(
+  file: File,
+): Promise<FamilyValidationResult> {
+  try {
+    return parseFamilyJson(await file.text())
+  } catch (error: unknown) {
+    return fileReadFailure(
+      file,
+      error,
+      'The browser could not read this file.',
+    )
+  }
 }
