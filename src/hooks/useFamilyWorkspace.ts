@@ -11,6 +11,13 @@ import {
 import { toValidationIssue } from '../services/errorService.ts'
 import { loadLastFamily, saveLastFamily } from '../services/familyPersistence.ts'
 import { readFamilyFolder } from '../services/readFamilyFolder.ts'
+import {
+  createStandaloneFamilyHtml,
+  downloadStandaloneFamily,
+  loadDevelopmentStandaloneTemplate,
+  parseEmbeddedFamily,
+  STANDALONE_FAMILY_ELEMENT_ID,
+} from '../services/standaloneFamily.ts'
 import type { FamilyNotice } from '../types/familyNotice.ts'
 
 const sampleResult: FamilyValidationResult = validateFamilyInput(sampleFamily)
@@ -20,12 +27,15 @@ const sampleErrors = sampleResult.success ? [] : sampleResult.errors
 export interface FamilyWorkspace {
   familyData: FamilyData | undefined
   avatarUrls: ReadonlyMap<string, string>
+  avatarBlobs: ReadonlyMap<string, Blob>
+  isStandaloneViewer: boolean
   selectedPersonId: string | null
   selectedPerson: Person | undefined
   selectedRelatives: PersonRelatives | undefined
   selectedAvatarUrl: string | undefined
   notice: FamilyNotice | undefined
   onFamilyFolderSelected: (files: File[]) => void
+  onExportFamily: () => void
   onSelectedPersonChange: (personId: string | null) => void
   onCloseSelectedPerson: () => void
 }
@@ -36,11 +46,27 @@ function describeFamily(data: FamilyData): string {
   return `${data.meta.title}: ${peopleCount} ${peopleLabel}`
 }
 
+function hasEmbeddedFamily(): boolean {
+  return (
+    typeof document !== 'undefined' &&
+    Boolean(
+      document
+        .getElementById(STANDALONE_FAMILY_ELEMENT_ID)
+        ?.textContent?.trim(),
+    )
+  )
+}
+
 export function useFamilyWorkspace(): FamilyWorkspace {
   const [familyData, setFamilyData] = useState<FamilyData | undefined>()
   const [avatarUrls, setAvatarUrls] = useState<ReadonlyMap<string, string>>(
     () => new Map(),
   )
+  const [avatarBlobs, setAvatarBlobs] = useState<ReadonlyMap<string, Blob>>(
+    () => new Map(),
+  )
+  const [isStandaloneViewer, setIsStandaloneViewer] =
+    useState(hasEmbeddedFamily)
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null)
   const [notice, setNotice] = useState<FamilyNotice | undefined>()
   const importRequestId = useRef(0)
@@ -71,6 +97,8 @@ export function useFamilyWorkspace(): FamilyWorkspace {
 
   function showSampleFallback(message: string, issues: ValidationIssue[]): void {
     setFamilyData(sampleData)
+    setAvatarUrls(new Map())
+    setAvatarBlobs(new Map())
     if (importRequestId.current > 0) return
 
     if (sampleData) {
@@ -88,7 +116,44 @@ export function useFamilyWorkspace(): FamilyWorkspace {
     let active = true
 
     async function restoreFamily(): Promise<void> {
+      let fromEmbeddedExport = false
       try {
+        const embeddedText = document
+          .getElementById(STANDALONE_FAMILY_ELEMENT_ID)
+          ?.textContent?.trim()
+        fromEmbeddedExport = Boolean(embeddedText)
+        setIsStandaloneViewer(fromEmbeddedExport)
+
+        if (embeddedText) {
+          const embedded = parseEmbeddedFamily(embeddedText)
+          const result = validateFamilyInput(embedded.data)
+          if (!result.success) {
+            showSampleFallback(
+              'Embedded family data could not be validated.',
+              [...result.errors, ...result.warnings],
+            )
+            return
+          }
+
+          const assets = createAvatarAssetsFromBlobs(embedded.avatarBlobs)
+          if (!active) {
+            revokeAvatarUrls(assets.avatarUrls.values())
+            return
+          }
+
+          setFamilyData(result.data)
+          setAvatarUrls(assets.avatarUrls)
+          setAvatarBlobs(assets.avatarBlobs)
+          if (result.warnings.length > 0) {
+            publishNotice(
+              'warning',
+              `Some embedded data in ${describeFamily(result.data)} was omitted.`,
+              result.warnings,
+            )
+          }
+          return
+        }
+
         const savedFamily = await loadLastFamily()
         if (!active) return
 
@@ -117,6 +182,7 @@ export function useFamilyWorkspace(): FamilyWorkspace {
 
         setFamilyData(result.data)
         setAvatarUrls(assets.avatarUrls)
+        setAvatarBlobs(assets.avatarBlobs)
         if (importRequestId.current === 0) {
           publishNotice(
             result.warnings.length > 0 ? 'warning' : 'success',
@@ -127,12 +193,16 @@ export function useFamilyWorkspace(): FamilyWorkspace {
       } catch (error: unknown) {
         if (!active) return
         showSampleFallback(
-          'Could not restore the last family.',
+          fromEmbeddedExport
+            ? 'Could not load embedded family data.'
+            : 'Could not restore the last family.',
           [
             toValidationIssue(
               error,
-              'savedFamily',
-              'The browser could not restore saved family data.',
+              fromEmbeddedExport ? 'embeddedFamily' : 'savedFamily',
+              fromEmbeddedExport
+                ? 'The standalone family data could not be read.'
+                : 'The browser could not restore saved family data.',
             ),
           ],
         )
@@ -193,6 +263,7 @@ export function useFamilyWorkspace(): FamilyWorkspace {
     }
 
     setAvatarUrls(result.assets.avatarUrls)
+    setAvatarBlobs(result.assets.avatarBlobs)
     setFamilyData(result.data)
     setSelectedPersonId(null)
 
@@ -222,6 +293,34 @@ export function useFamilyWorkspace(): FamilyWorkspace {
     )
   }
 
+  async function exportCurrentFamily(): Promise<void> {
+    if (!familyData) return
+
+    try {
+      const templateHtml = import.meta.env.DEV
+        ? await loadDevelopmentStandaloneTemplate()
+        : document.documentElement.outerHTML
+      const html = await createStandaloneFamilyHtml(
+        templateHtml,
+        familyData,
+        avatarBlobs,
+      )
+      downloadStandaloneFamily(html, familyData.meta.title)
+      publishNotice(
+        'success',
+        `Exported ${describeFamily(familyData)} as a standalone HTML file.`,
+      )
+    } catch (error: unknown) {
+      publishNotice('error', 'Could not export the standalone family file.', [
+        toValidationIssue(
+          error,
+          'export',
+          'The standalone family file could not be created.',
+        ),
+      ])
+    }
+  }
+
   const selectedPerson =
     familyData && selectedPersonId ? familyData.people[selectedPersonId] : undefined
   const selectedRelatives =
@@ -234,12 +333,17 @@ export function useFamilyWorkspace(): FamilyWorkspace {
   return {
     familyData,
     avatarUrls,
+    avatarBlobs,
+    isStandaloneViewer,
     selectedPersonId,
     selectedPerson,
     selectedRelatives,
     selectedAvatarUrl,
     notice,
     onFamilyFolderSelected: handleFamilyFolderSelected,
+    onExportFamily: () => {
+      void exportCurrentFamily()
+    },
     onSelectedPersonChange: setSelectedPersonId,
     onCloseSelectedPerson: () => setSelectedPersonId(null),
   }

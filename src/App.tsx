@@ -11,8 +11,10 @@ function App(): JSX.Element {
   const {
     avatarUrls,
     familyData,
+    isStandaloneViewer,
     notice,
     onCloseSelectedPerson,
+    onExportFamily,
     onFamilyFolderSelected,
     onSelectedPersonChange,
     selectedAvatarUrl,
@@ -24,22 +26,41 @@ function App(): JSX.Element {
   return (
     <>
       <FamilyNotifications notice={notice} />
-      <Container component="main" className="app-shell" size="xl">
-        <Stack gap="lg">
-          <header>
-            <Text c="teal" fw={700} size="xs" tt="uppercase">
-              See your family forest for the trees
-            </Text>
-            <Title order={1}>Chronicler</Title>
-          </header>
-          <Paper p="md" radius="lg" withBorder>
-            <LocalDataControls onFamilyFolderSelected={onFamilyFolderSelected} />
-          </Paper>
+      <Container
+        component="main"
+        className={
+          isStandaloneViewer ? 'app-shell app-shell--standalone' : 'app-shell'
+        }
+        fluid={isStandaloneViewer}
+        size="xl"
+      >
+        <Stack
+          gap={isStandaloneViewer ? 0 : 'lg'}
+          h={isStandaloneViewer ? '100%' : undefined}
+        >
+          {!isStandaloneViewer && (
+            <>
+              <header>
+                <Text c="teal" fw={700} size="xs" tt="uppercase">
+                  See your family forest for the trees
+                </Text>
+                <Title order={1}>Chronicler</Title>
+              </header>
+              <Paper p="md" radius="lg" withBorder>
+                <LocalDataControls
+                  canExportFamily={Boolean(familyData)}
+                  onExportFamily={onExportFamily}
+                  onFamilyFolderSelected={onFamilyFolderSelected}
+                />
+              </Paper>
+            </>
+          )}
           {familyData && (
             <>
               <FamilyGraph
                 avatarUrls={avatarUrls}
                 data={familyData}
+                fullPage={isStandaloneViewer}
                 onSelectedPersonChange={onSelectedPersonChange}
                 selectedPersonId={selectedPersonId}
               />

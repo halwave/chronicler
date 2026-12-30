@@ -35,6 +35,7 @@ type GraphState =
 interface FamilyGraphProps {
   data: FamilyData
   avatarUrls: ReadonlyMap<string, string>
+  fullPage?: boolean
   selectedPersonId: string | null
   onSelectedPersonChange: (personId: string | null) => void
 }
@@ -42,6 +43,7 @@ interface FamilyGraphProps {
 export function FamilyGraph({
   avatarUrls,
   data,
+  fullPage = false,
   onSelectedPersonChange,
   selectedPersonId,
 }: FamilyGraphProps): JSX.Element {
@@ -79,13 +81,13 @@ export function FamilyGraph({
       bg="gray.0"
       className="family-graph"
       component="section"
-      h="min(78vh, 820px)"
-      mih={420}
+      h={fullPage ? '100%' : 'min(78vh, 820px)'}
+      mih={fullPage ? undefined : 420}
       miw={0}
       pos="relative"
-      radius="md"
+      radius={fullPage ? 0 : 'md'}
       style={{ overflow: 'hidden' }}
-      withBorder
+      withBorder={!fullPage}
     >
       {graphState.status === 'loading' && (
         <Center inset={0} pos="absolute">

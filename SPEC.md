@@ -14,7 +14,7 @@ A React application for visualizing and exploring family relationship node graph
 - **Graph Engine:** `@xyflow/react` (pan, zoom, node selection, custom React nodes)
 - **Auto-Layout:** `elkjs` (computes coordinates for multi-parent/union graphs)
 - **Validation:** `zod` (runtime schema validation + TypeScript type inference)
-- **Offline Packaging (optional later phase):** `vite-plugin-singlefile`
+- **Offline Packaging:** `vite-plugin-singlefile`
 
 ## 3. Data Model
 
@@ -158,10 +158,11 @@ Goal: Make it easy to share the read-only viewer with non-technical family membe
 
 Add a build/export option using vite-plugin-singlefile to output a standalone HTML file (for small/compressed media sets) that includes the selected family JSON and its media assets.
 
-Provide this as a UI export action for the currently loaded family data and selected media.
+Provide this as a UI export action for the currently loaded family data and matched media assets. The exported file opens directly from disk to a full-page graph, without folder-selection controls.
 
 Document simple offline distribution instructions (standalone HTML, USB folder, or passphrase-encrypted ZIP) in README.md.
 
 #### Manual Checkpoint:
 
-- Opening the built standalone file directly from disk works offline with pan, zoom, and selection intact.
+- The production build is a single HTML file that opens directly from disk without external resource requests.
+- Exporting the currently loaded family creates a standalone HTML file containing its matched media; opening it directly from disk shows a full-page graph with pan, zoom, selection, and person details intact.

@@ -1,33 +1,51 @@
 import type { JSX } from 'react'
-import { Button, Group, Stack, Text, FileButton } from '@mantine/core'
+import { Button, FileButton, Group, Stack, Text } from '@mantine/core'
 
 interface LocalDataControlsProps {
   onFamilyFolderSelected: (files: File[]) => void
+  onExportFamily: () => void
+  canExportFamily: boolean
 }
 
 export function LocalDataControls({
   onFamilyFolderSelected,
+  onExportFamily,
+  canExportFamily,
 }: LocalDataControlsProps): JSX.Element {
   return (
     <section aria-label="Local data controls">
       <Group align="center" gap="lg">
-        <FileButton
-          multiple
-          onChange={onFamilyFolderSelected}
-          inputProps={{ webkitdirectory: '' }}
-        >
-          {({ onClick }) => (
-            <Button onClick={onClick} size="md">
-              Choose family folder
-            </Button>
-          )}
-        </FileButton>
+        <Group gap="sm">
+          <FileButton
+            multiple
+            onChange={onFamilyFolderSelected}
+            inputProps={{ webkitdirectory: '' }}
+          >
+            {({ onClick }) => (
+              <Button onClick={onClick} size="md">
+                Choose family folder
+              </Button>
+            )}
+          </FileButton>
+          <Button
+            disabled={!canExportFamily}
+            onClick={onExportFamily}
+            type="button"
+            variant="default"
+          >
+            Export standalone HTML
+          </Button>
+        </Group>
         <Stack gap={2}>
           <Text fw={600} size="sm">
-            Load a family and its photos together
+            Load a family or create an offline copy
           </Text>
           <Text c="dimmed" size="sm">
-            Select a folder containing one family JSON file and its relative-path images.
+            Select a folder containing one family JSON file and its relative-path
+            images.
+          </Text>
+          <Text c="dimmed" size="xs">
+            The HTML includes family details and matched photos and is not encrypted.
           </Text>
         </Stack>
       </Group>

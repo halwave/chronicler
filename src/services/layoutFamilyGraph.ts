@@ -1,5 +1,5 @@
 import ELK, { type ElkNode } from 'elkjs/lib/elk-api.js'
-import elkWorkerUrl from 'elkjs/lib/elk-worker.min.js?url'
+import ElkWorker from 'elkjs/lib/elk-worker.min.js?worker&inline'
 import {
   PERSON_PARTNER_SOURCE_HANDLE_ID,
   PERSON_PARTNER_TARGET_HANDLE_ID,
@@ -18,7 +18,7 @@ import type {
   FamilyGraphNode,
 } from '../types/graph.ts'
 
-const elk = new ELK({ workerUrl: elkWorkerUrl })
+const elk = new ELK({ workerFactory: () => new ElkWorker() })
 
 function createElkLayoutInput(
   graph: FamilyGraph,
@@ -107,7 +107,9 @@ function centerUnionNodes(
       secondPartner?.type !== 'person' ||
       unionNode?.type !== 'union'
     ) {
-      throw new Error(`Could not center union node "${unionId}" between its partners.`)
+      throw new Error(
+        `Could not center union node "${unionId}" between its partners.`,
+      )
     }
     if (
       firstPartner.width === undefined ||
@@ -178,7 +180,9 @@ export async function layoutFamilyGraph(
   const positionedNodes: FamilyGraphNode[] = graph.nodes.map((node) => {
     const layoutNode = layoutNodes.get(node.id)
     if (layoutNode?.x === undefined || layoutNode.y === undefined) {
-      throw new Error(`Layout did not return a position for graph node "${node.id}".`)
+      throw new Error(
+        `Layout did not return a position for graph node "${node.id}".`,
+      )
     }
 
     return {
