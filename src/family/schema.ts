@@ -18,9 +18,12 @@ export const personSchema = z.object({
   id: idSchema,
   name: z.string().min(1),
   birthDate: dateSchema,
+  birthLocation: z.string().trim().min(1).optional(),
   deathDate: dateSchema.nullable().optional(),
   avatar: z.string().optional(),
   bio: z.string().optional(),
+  primaryOccupation: z.string().trim().min(1).optional(),
+  secondaryOccupations: z.array(z.string().trim().min(1)).optional(),
 })
 
 export const unionSchema = z.object({

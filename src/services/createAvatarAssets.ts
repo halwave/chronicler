@@ -2,6 +2,7 @@ import type { FamilyData } from '../family/schema.ts'
 
 export interface AvatarAssets {
   avatarUrls: ReadonlyMap<string, string>
+  avatarBlobs: ReadonlyMap<string, Blob>
 }
 
 export function revokeAvatarUrls(objectUrls: Iterable<string>): void {
@@ -10,16 +11,33 @@ export function revokeAvatarUrls(objectUrls: Iterable<string>): void {
   }
 }
 
+export function createAvatarAssetsFromBlobs(
+  avatarBlobs: ReadonlyMap<string, Blob>,
+): AvatarAssets {
+  const avatarUrls = new Map<string, string>()
+
+  try {
+    for (const [avatarPath, blob] of avatarBlobs) {
+      avatarUrls.set(avatarPath, URL.createObjectURL(blob))
+    }
+  } catch (error: unknown) {
+    revokeAvatarUrls(avatarUrls.values())
+    throw error
+  }
+
+  return { avatarUrls, avatarBlobs }
+}
+
 export function createAvatarAssets(
   files: Iterable<File>,
   familyFile: File,
   data: FamilyData,
 ): AvatarAssets {
-  const avatarUrls = new Map<string, string>()
+  const avatarBlobs = new Map<string, Blob>()
   const familyPath = familyFile.webkitRelativePath
   const rootFolderEnd = familyPath.indexOf('/')
   if (rootFolderEnd < 0) {
-    return { avatarUrls }
+    return createAvatarAssetsFromBlobs(avatarBlobs)
   }
 
   const familyRelativePath = familyPath.slice(rootFolderEnd + 1)
@@ -48,21 +66,15 @@ export function createAvatarAssets(
     filesByPath.set(relativePath, file)
   }
 
-  try {
-    for (const person of Object.values(data.people)) {
-      const avatarPath = person.avatar
-      if (!avatarPath || avatarUrls.has(avatarPath)) continue
+  for (const person of Object.values(data.people)) {
+    const avatarPath = person.avatar
+    if (!avatarPath || avatarBlobs.has(avatarPath)) continue
 
-      const file = filesByPath.get(avatarPath)
-      if (!file) continue
+    const file = filesByPath.get(avatarPath)
+    if (!file) continue
 
-      const objectUrl = URL.createObjectURL(file)
-      avatarUrls.set(avatarPath, objectUrl)
-    }
-  } catch (error: unknown) {
-    revokeAvatarUrls(avatarUrls.values())
-    throw error
+    avatarBlobs.set(avatarPath, file)
   }
 
-  return { avatarUrls }
+  return createAvatarAssetsFromBlobs(avatarBlobs)
 }

@@ -13,6 +13,11 @@ describe('family validation', () => {
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.warnings).toEqual([])
+      expect(result.data.people.p1.primaryOccupation).toBe('Machinist')
+      expect(result.data.people.p1.birthLocation).toBe('Kingston, Ontario, Canada')
+      expect(result.data.people.p1.secondaryOccupations).toEqual([
+        'Garden center owner',
+      ])
     }
   })
 
@@ -81,6 +86,25 @@ describe('family validation', () => {
       expect(result.errors).toContainEqual({
         path: 'parentLinks.0.parentId',
         message: 'Unknown parent id "missing".',
+      })
+    }
+  })
+
+  it('treats inherited property names as unknown union IDs', () => {
+    const input = {
+      ...sampleFamily,
+      parentLinks: sampleFamily.parentLinks.map((link, index) =>
+        index === 0 ? { ...link, unionId: 'toString' } : link,
+      ),
+    }
+
+    const result = validateFamilyInput(input)
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.errors).toContainEqual({
+        path: 'parentLinks.0.unionId',
+        message: 'Unknown union id "toString".',
       })
     }
   })

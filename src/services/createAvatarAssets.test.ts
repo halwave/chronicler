@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { sampleFamilyData } from '../test/sampleFamily.ts'
-import { createAvatarAssets, revokeAvatarUrls } from './createAvatarAssets.ts'
+import {
+  createAvatarAssets,
+  createAvatarAssetsFromBlobs,
+  revokeAvatarUrls,
+} from './createAvatarAssets.ts'
 
 function fileWithPath(name: string, webkitRelativePath: string): File {
   const file = new File(['image'], name, { type: 'image/png' })
@@ -20,12 +24,14 @@ describe('create avatar assets relative to the family JSON', () => {
       .mockReturnValueOnce('blob:second')
 
     const familyFile = fileWithPath('family.json', 'family/data/family.json')
+    const firstAvatar = fileWithPath('p1.webp', 'family/data/photos/p1.webp')
+    const thirdAvatar = fileWithPath('p3.webp', 'family/data/photos/p3.webp')
     const assets = createAvatarAssets(
       [
         familyFile,
-        fileWithPath('p1.webp', 'family/data/photos/p1.webp'),
+        firstAvatar,
         fileWithPath('p1-copy.webp', 'family/data/photos/p1.webp'),
-        fileWithPath('p3.webp', 'family/data/photos/p3.webp'),
+        thirdAvatar,
         fileWithPath('unused.webp', 'family/data/photos/unused.webp'),
         fileWithPath('outside.webp', 'family/photos/p1.webp'),
       ],
@@ -35,7 +41,20 @@ describe('create avatar assets relative to the family JSON', () => {
 
     expect(assets.avatarUrls.get('photos/p1.webp')).toBe('blob:first')
     expect(assets.avatarUrls.get('photos/p3.webp')).toBe('blob:second')
+    expect(assets.avatarBlobs.get('photos/p1.webp')).toBe(firstAvatar)
+    expect(assets.avatarBlobs.get('photos/p3.webp')).toBe(thirdAvatar)
     expect(createObjectUrl).toHaveBeenCalledTimes(2)
+  })
+
+  it('recreates object URLs from persisted image blobs', () => {
+    vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:restored')
+    const avatarBlob = new Blob(['image'], { type: 'image/png' })
+    const assets = createAvatarAssetsFromBlobs(
+      new Map([['photos/p1.webp', avatarBlob]]),
+    )
+
+    expect(assets.avatarUrls.get('photos/p1.webp')).toBe('blob:restored')
+    expect(assets.avatarBlobs.get('photos/p1.webp')).toBe(avatarBlob)
   })
 
   it('ignores files without a folder-relative path', () => {
@@ -49,6 +68,7 @@ describe('create avatar assets relative to the family JSON', () => {
     )
 
     expect(assets.avatarUrls.size).toBe(0)
+    expect(assets.avatarBlobs.size).toBe(0)
     expect(createObjectUrl).not.toHaveBeenCalled()
   })
 

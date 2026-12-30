@@ -1,7 +1,7 @@
 import { validateFamilySchema } from '../family/schemaValidator.ts'
 import { validateFamilyData } from '../family/validator.ts'
 import type { FamilyValidationResult } from '../family/validationTypes.ts'
-import { getErrorMessage } from '../functions/getErrorMessage.ts'
+import { getErrorMessage } from '../services/errorService.ts'
 
 export type { FamilyValidationResult } from '../family/validationTypes.ts'
 
@@ -28,7 +28,12 @@ export function parseFamilyJson(jsonText: string): FamilyValidationResult {
   } catch (error) {
     return {
       success: false,
-      errors: [{ path: 'json', message: `Invalid JSON: ${getErrorMessage(error)}` }],
+      errors: [
+        {
+          path: 'json',
+          message: `Invalid JSON: ${getErrorMessage(error, 'The JSON could not be parsed.')}`,
+        },
+      ],
       warnings: [],
     }
   }

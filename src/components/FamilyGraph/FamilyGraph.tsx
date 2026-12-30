@@ -16,7 +16,7 @@ import type {
   FamilyGraphEdge,
   FamilyGraphNode,
 } from '../../types/graph.ts'
-import { getErrorMessage } from '../../functions/getErrorMessage.ts'
+import { getErrorMessage } from '../../services/errorService.ts'
 import { GraphSelectionController } from './GraphSelectionController.tsx'
 import { PersonNode } from '../PersonNode/PersonNode.tsx'
 import { UnionNode } from '../UnionNode/UnionNode.tsx'
@@ -61,7 +61,10 @@ export function FamilyGraph({
       })
       .catch((error: unknown) => {
         if (!active) return
-        const message = getErrorMessage(error)
+        const message = getErrorMessage(
+          error,
+          'The family graph could not be laid out.',
+        )
         setGraphState({ status: 'error', message })
       })
 
@@ -120,7 +123,7 @@ export function FamilyGraph({
                 </Group>
                 <Group gap="xs">
                   <span className="family-graph__legend-line family-graph__legend-line--other" />
-                  <Text size="xs">Step, adoptive, or foster</Text>
+                  <Text size="xs">Non-biological</Text>
                 </Group>
               </Stack>
             </Paper>

@@ -30,11 +30,6 @@ describe('get person relatives', () => {
       'p3',
       'p4',
     ])
-    expect(
-      relatives.otherParents.map(({ person, kind }) => [person.id, kind]),
-    ).toEqual([
-      ['p5', 'foster'],
-      ['p9', 'step'],
-    ])
+    expect(relatives.otherParents.map((person) => person.id)).toEqual(['p5', 'p9'])
   })
 })

@@ -6,6 +6,7 @@ A React application for visualizing and exploring family relationship node graph
 
 - **Public repo:** Contains only the application code, build tooling, documentation, and synthetic sample data.
 - **Private data:** All data loading of real family records and media assets happens client-side from local files.
+- **Persistence:** The most recently imported family and matched avatar images are stored in the browser's IndexedDB and restored on later visits. This browser-local data is not added to the repository or sent over the network; it is not encrypted by the app and can be removed by clearing site data.
 
 ## 2. Core Tech Stack
 
@@ -27,9 +28,9 @@ The top-level object contains `meta`, `people`, `unions`, and `parentLinks`. `me
 
 Every ID referenced in `unions.*.partners`, `parentLinks[].parentId`, and `parentLinks[].childId` must exist in `people`. When `parentLinks[].unionId` is present, it must reference an existing union.
 
-Each person must have `id`, `name`, and `birthDate`. `deathDate`, `avatar`, and `bio` are optional; `deathDate` may also be `null`. Each union must have `id`, `partners`, `status`, `startDate`, and `endDate`; it represents one pairing of exactly two distinct people. A person may appear in multiple unions over time; a remarriage is a separate union, while each union's status and dates describe that pairing. `endDate` may be `null`. A person's union date ranges must not overlap; a null `endDate` means the range is ongoing. Each parent link must have `parentId`, `childId`, and `kind`; `unionId` is optional. All non-null dates use the full `YYYY-MM-DD` format.
+Each person must have `id`, `name`, and `birthDate`. `birthLocation` is optional free-form text (for example, city, region, and country); `deathDate`, `avatar`, `bio`, and `primaryOccupation` are optional, and `deathDate` may also be `null`. `secondaryOccupations`, when present, is a list of strings. The details view omits optional fields and relationship groups that have no data. Each union must have `id`, `partners`, `status`, `startDate`, and `endDate`; it represents one pairing of exactly two distinct people. A person may appear in multiple unions over time; a remarriage is a separate union, while each union's status and dates describe that pairing. `endDate` may be `null`. A person's union date ranges must not overlap; a null `endDate` means the range is ongoing. Each parent link must have `parentId`, `childId`, and `kind`; `unionId` is optional. All non-null dates use the full `YYYY-MM-DD` format.
 
-The closed `unions.*.status` values are `married`, `widowed`, `divorced`, and `separated`. The closed `parentLinks[].kind` values are `biological`, `step`, `adopted`, and `foster`. Biological parent links are displayed separately from other parent relationships; parent edges are solid for biological links and dotted for step, adoptive, or foster links. When a union-child edge combines link kinds, it is displayed as non-biological if any contributing link is non-biological. Relationship kinds do not record care-history dates or transitions.
+The closed `unions.*.status` values are `married`, `widowed`, `divorced`, and `separated`. The closed `parentLinks[].kind` values are `biological`, `step`, `adopted`, and `foster`. Biological and non-biological parent links are displayed separately; parent edges are solid for biological links and dotted for all other kinds. When a union-child edge combines link kinds, it is displayed as non-biological if any contributing link is non-biological. Relationship kinds do not record care-history dates or transitions.
 
 Recoverable malformed individual records must produce clear warnings and be omitted without preventing other usable people and relationships from appearing in the graph. Any dangling ID reference is a fatal validation error and must reject the entire imported dataset. Parent-child cycles, a birth date after a death date, a union start date after its end date, overlapping union date ranges for one person, duplicate parent links, and parent links whose union does not include that parent are also fatal. On any fatal validation error, or if an import cannot be parsed or has no usable people, leave the currently displayed graph unchanged and show a clear error.
 
@@ -128,9 +129,12 @@ Use the selected folder's files (webkitdirectory / object URLs) to map exact rel
 
 Keep sample-data as the default fallback when no local file is loaded.
 
+Persist the last successfully loaded family data and matched avatar blobs in IndexedDB so a refresh restores the same graph and images.
+
 #### Manual Checkpoint:
 
 - Selecting a family folder loads its JSON and resolves relative images onto matching nodes; missing images show a clean fallback.
+- Refreshing restores the last successfully loaded family and its matching images.
 - Browser DevTools Network tab confirms zero outbound data requests.
 
 ### Phase 4 — Person Details View (v2)
@@ -139,7 +143,7 @@ Goal: Inspect richer information for a selected person.
 
 Add a side drawer or modal that opens when a node is selected.
 
-Display full name, birth/death dates, short bio, larger avatar, and linked relatives (parents, partners, children).
+Display full name, birth date/location, death date, occupations, short bio, larger avatar, and linked relatives (parents, partners, children). Omit optional details and empty relationship groups.
 
 Allow clicking a linked relative in the drawer to select/focus that node on the graph.
 

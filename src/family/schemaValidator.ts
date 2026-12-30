@@ -7,7 +7,7 @@ import {
   type ParentLink,
   type Person,
 } from './schema.ts'
-import { validateParentLinkReferences } from './validator.ts'
+import { validateParentLinkReferences } from './referenceValidator.ts'
 import type { FamilyValidationResult, ValidationIssue } from './validationTypes.ts'
 
 function issuesAtPath(

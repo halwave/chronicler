@@ -1,3 +1,5 @@
 minimumReleaseAgeExclude:
   - '@mantine/core@9.9.3'
   - '@mantine/hooks@9.9.3'
+  - '@mantine/notifications@9.9.3'
+  - '@mantine/store@9.9.3'

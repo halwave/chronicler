@@ -1,15 +1,8 @@
-import type { FamilyData, ParentLink, Person } from '../family/schema.ts'
-
-type OtherParentKind = Exclude<ParentLink['kind'], 'biological'>
-
-export interface OtherParent {
-  person: Person
-  kind: OtherParentKind
-}
+import type { FamilyData, Person } from '../family/schema.ts'
 
 export interface PersonRelatives {
   biologicalParents: Person[]
-  otherParents: OtherParent[]
+  otherParents: Person[]
   partners: Person[]
   children: Person[]
 }
@@ -26,7 +19,7 @@ export function getPersonRelatives(
   personId: string,
 ): PersonRelatives {
   const biologicalParentIds = new Set<string>()
-  const otherParents = new Map<string, OtherParentKind>()
+  const otherParentIds = new Set<string>()
   const partnerIds = new Set<string>()
   const childIds = new Set<string>()
 
@@ -35,7 +28,7 @@ export function getPersonRelatives(
       if (link.kind === 'biological') {
         biologicalParentIds.add(link.parentId)
       } else {
-        otherParents.set(link.parentId, link.kind)
+        otherParentIds.add(link.parentId)
       }
     }
     if (link.parentId === personId) childIds.add(link.childId)
@@ -50,10 +43,7 @@ export function getPersonRelatives(
 
   return {
     biologicalParents: peopleForIds(biologicalParentIds, data.people),
-    otherParents: [...otherParents].map(([id, kind]) => ({
-      person: data.people[id],
-      kind,
-    })),
+    otherParents: peopleForIds(otherParentIds, data.people),
     partners: peopleForIds(partnerIds, data.people),
     children: peopleForIds(childIds, data.people),
   }

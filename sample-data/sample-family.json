@@ -7,48 +7,65 @@
       "id": "p1",
       "name": "Arthur Vance",
       "birthDate": "1945-03-12",
+      "birthLocation": "Kingston, Ontario, Canada",
       "deathDate": "2018-08-29",
       "avatar": "photos/p1.webp",
-      "bio": "Retired machinist and avid gardener."
+      "bio": "Retired and avid gardener.",
+      "primaryOccupation": "Machinist",
+      "secondaryOccupations": ["Garden center owner"]
     },
     "p2": {
       "id": "p2",
       "name": "Beatrice Vance",
       "birthDate": "1948-11-04",
+      "birthLocation": "Kingston, Ontario, Canada",
       "deathDate": null,
-      "bio": "Former elementary school teacher."
+      "bio": "Enjoys mentoring young readers.",
+      "primaryOccupation": "Elementary school teacher",
+      "secondaryOccupations": ["Tutor"]
     },
     "p3": {
       "id": "p3",
       "name": "Daniel Vance",
       "birthDate": "1972-04-18",
+      "birthLocation": "Ottawa, Ontario, Canada",
       "deathDate": null,
       "avatar": "photos/p3.webp",
-      "bio": "Archivist and amateur woodworker."
+      "bio": "Keeps a detailed local history archive.",
+      "primaryOccupation": "Archivist",
+      "secondaryOccupations": ["Woodworker"]
     },
     "p4": {
       "id": "p4",
       "name": "Elena Rostova",
       "birthDate": "1974-09-21",
+      "birthLocation": "Moscow, Russia",
       "deathDate": null,
       "avatar": "photos/p4.webp",
-      "bio": "Civil engineer who loves hiking."
+      "bio": "Loves hiking.",
+      "primaryOccupation": "Civil engineer"
     },
     "p5": {
       "id": "p5",
       "name": "Maya Lin",
       "birthDate": "1978-01-30",
+      "birthLocation": "Vancouver, British Columbia, Canada",
       "deathDate": null,
       "avatar": "photos/p5.webp",
-      "bio": "Botanist and photographer."
+      "bio": "Loves documenting local flora.",
+      "primaryOccupation": "Botanist",
+      "secondaryOccupations": ["Photographer"]
     },
     "p6": {
       "id": "p6",
       "name": "Chloe Vance",
       "birthDate": "1998-05-09",
+      "birthLocation": "Toronto, Ontario, Canada",
       "deathDate": null,
       "avatar": "photos/p6.webp",
-      "bio": "Graphic designer living in Toronto."
+      "bio": "Lives in Toronto.",
+      "primaryOccupation": "Graphic designer",
+      "secondaryOccupations": ["Illustrator"]
     },
     "p7": {
       "id": "p7",
@@ -71,7 +88,8 @@
       "birthDate": "1971-06-15",
       "deathDate": null,
       "avatar": "photos/p9.webp",
-      "bio": "Chef and guitar player."
+      "bio": "Guitar player.",
+      "primaryOccupation": "Chef"
     }
   },
   "unions": {

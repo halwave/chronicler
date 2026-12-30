@@ -1,6 +1,5 @@
 import type { JSX } from 'react'
 import {
-  Badge,
   Button,
   Divider,
   Drawer,
@@ -11,26 +10,8 @@ import {
   Title,
 } from '@mantine/core'
 import type { Person } from '../../family/schema.ts'
-import type {
-  OtherParent,
-  PersonRelatives,
-} from '../../functions/getPersonRelatives.ts'
+import type { PersonRelatives } from '../../functions/getPersonRelatives.ts'
 import { PersonAvatar } from '../PersonAvatar/PersonAvatar.tsx'
-
-const parentKindLabels: Record<OtherParent['kind'], string> = {
-  step: 'Step',
-  adopted: 'Adoptive',
-  foster: 'Foster',
-}
-
-interface PersonLinkItem {
-  person: Person
-  kind?: OtherParent['kind']
-}
-
-function toPersonLinkItems(people: Person[]): PersonLinkItem[] {
-  return people.map((person) => ({ person }))
-}
 
 interface PersonDetailsProps {
   avatarUrl: string | undefined
@@ -47,24 +28,30 @@ export function PersonDetails({
   person,
   relatives,
 }: PersonDetailsProps): JSX.Element {
-  const relativeGroups: { label: string; people: PersonLinkItem[] }[] = [
+  const relativeGroups = [
     {
       label: 'Biological parents',
-      people: toPersonLinkItems(relatives.biologicalParents),
+      people: relatives.biologicalParents,
     },
     {
-      label: 'Other parents',
+      label: 'Non-biological parents',
       people: relatives.otherParents,
     },
     {
       label: 'Partners',
-      people: toPersonLinkItems(relatives.partners),
+      people: relatives.partners,
     },
     {
       label: 'Children',
-      people: toPersonLinkItems(relatives.children),
+      people: relatives.children,
     },
-  ]
+  ].filter(({ people }) => people.length > 0)
+  const hasPersonalDetails = Boolean(
+    person.birthLocation ||
+      person.bio ||
+      person.primaryOccupation ||
+      person.secondaryOccupations?.length,
+  )
 
   return (
     <Drawer
@@ -82,6 +69,9 @@ export function PersonDetails({
           <Stack gap={4}>
             <Title order={2}>{person.name}</Title>
             <Text c="dimmed">Born {person.birthDate}</Text>
+            {person.birthLocation && (
+              <Text c="dimmed">Born in {person.birthLocation}</Text>
+            )}
             {person.deathDate && <Text c="dimmed">Died {person.deathDate}</Text>}
           </Stack>
         </Group>
@@ -93,38 +83,48 @@ export function PersonDetails({
             <Text style={{ whiteSpace: 'pre-wrap' }}>{person.bio}</Text>
           </section>
         )}
-        <Divider />
+        {(person.primaryOccupation || person.secondaryOccupations?.length) && (
+          <section>
+            <Text fw={600} mb="xs">
+              Occupations
+            </Text>
+            {person.primaryOccupation && (
+              <Text>
+                <Text span fw={600}>
+                  Primary:
+                </Text>{' '}
+                {person.primaryOccupation}
+              </Text>
+            )}
+            {person.secondaryOccupations && person.secondaryOccupations.length > 0 && (
+              <Text>
+                <Text span fw={600}>
+                  Also:
+                </Text>{' '}
+                {person.secondaryOccupations.join(', ')}
+              </Text>
+            )}
+          </section>
+        )}
+        {hasPersonalDetails && relativeGroups.length > 0 && <Divider />}
         {relativeGroups.map(({ label, people }) => (
           <section aria-label={label} key={label}>
             <Text fw={600} mb="xs">
               {label}
             </Text>
-            {people.length === 0 ? (
-              <Text c="dimmed" size="sm">
-                None listed.
-              </Text>
-            ) : (
-              <List listStyleType="none" spacing="xs">
-                {people.map(({ kind, person: relative }) => (
-                  <List.Item key={relative.id}>
-                    <Group gap="xs">
-                      <Button
-                        onClick={() => onSelectPerson(relative.id)}
-                        type="button"
-                        variant="subtle"
-                      >
-                        {relative.name}
-                      </Button>
-                      {kind && (
-                        <Badge color="gray" size="sm" variant="light">
-                          {parentKindLabels[kind]}
-                        </Badge>
-                      )}
-                    </Group>
-                  </List.Item>
-                ))}
-              </List>
-            )}
+            <List listStyleType="none" spacing="xs">
+              {people.map((relative) => (
+                <List.Item key={relative.id}>
+                  <Button
+                    onClick={() => onSelectPerson(relative.id)}
+                    type="button"
+                    variant="subtle"
+                  >
+                    {relative.name}
+                  </Button>
+                </List.Item>
+              ))}
+            </List>
           </section>
         ))}
       </Stack>
