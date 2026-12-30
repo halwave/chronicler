@@ -1,0 +1,19 @@
+.local-data-controls {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.local-data-controls label {
+  display: grid;
+  font-size: 0.9rem;
+  font-weight: 600;
+  gap: 0.35rem;
+}
+
+.local-data-controls input {
+  font: inherit;
+  font-weight: 400;
+  max-width: 100%;
+}

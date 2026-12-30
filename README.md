@@ -1,6 +1,6 @@
 # Chronicler
 
-Chronicler is a local-first viewer for exploring family relationship graphs. The current app displays synthetic sample data. Keep private family data and media outside Git and Vite's `public/` directory.
+Chronicler is a local-first viewer for exploring family relationship graphs. It displays synthetic sample data by default and can load family JSON and image folders from your machine in the browser.
 
 ## Requirements
 
@@ -13,6 +13,8 @@ Chronicler is a local-first viewer for exploring family relationship graphs. The
 pnpm install
 pnpm dev
 ```
+
+Use **Load family JSON** to select a family file. Invalid files leave the current graph unchanged. Use **Select image folder** to load local assets; each image is matched to the exact relative path in its person's `avatar` field, with initials shown when an image is missing.
 
 ## Checks and production build
 
@@ -27,6 +29,6 @@ The build runs TypeScript checking before creating the Vite production bundle.
 
 ## Private files
 
-Keep real family JSON and media in local-only folders such as `data/private/` and `private-media/`. These paths, private exports, and `*.family.json` / `*.family.html` files are Git-ignored. Do not put private media in `public/`: Vite can copy files from there into production output even when Git ignores them.
+Keep real family JSON and media in local-only folders such as `data/private/` and `private-media/`. These paths, private exports, and `*.family.json` / `*.family.html` files are Git-ignored. Do not put private media in `public/`: Vite can copy files from there into production output even when Git ignores them. Selected files are read locally and are not uploaded to a server.
 
 See [SPEC.md](./SPEC.md) for the data model and privacy requirements.

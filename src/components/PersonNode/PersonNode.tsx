@@ -1,4 +1,4 @@
-import type { JSX } from 'react'
+import { useState, type JSX } from 'react'
 import { Handle, Position, type NodeProps } from '@xyflow/react'
 import type { PersonGraphNode } from '../../types/graph.ts'
 import './PersonNode.css'
@@ -12,9 +12,11 @@ function getInitials(name: string): string {
 
 export function PersonNode({ data, selected }: NodeProps<PersonGraphNode>): JSX.Element {
   const { person } = data
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | undefined>()
   const birthYear = person.birthDate.slice(0, 4)
   const deathYear = person.deathDate?.slice(0, 4)
   const lifeYears = deathYear ? `${birthYear}-${deathYear}` : `Born ${birthYear}`
+  const showAvatar = data.avatarUrl !== undefined && data.avatarUrl !== failedAvatarUrl
 
   return (
     <article className={`person-card${selected ? ' person-card--selected' : ''}`}>
@@ -24,7 +26,15 @@ export function PersonNode({ data, selected }: NodeProps<PersonGraphNode>): JSX.
         type="target"
       />
       <div aria-hidden="true" className="person-card__avatar">
-        {getInitials(person.name)}
+        {showAvatar ? (
+          <img
+            alt=""
+            onError={() => setFailedAvatarUrl(data.avatarUrl)}
+            src={data.avatarUrl}
+          />
+        ) : (
+          getInitials(person.name)
+        )}
       </div>
       <div className="person-card__details">
         <strong className="person-card__name">{person.name}</strong>

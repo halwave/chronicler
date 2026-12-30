@@ -17,8 +17,31 @@
   margin: 0.5rem 0 0;
 }
 
-.app-header__status--error {
+.app-notices {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.app-notice p {
+  margin: 0;
+}
+
+.app-notice ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.app-notice--error {
   color: #9f2424;
+}
+
+.app-notice--warning {
+  color: #805b13;
+}
+
+.app-notice--loading,
+.app-notice--success {
+  color: #425466;
 }
 
 @media (max-width: 600px) {

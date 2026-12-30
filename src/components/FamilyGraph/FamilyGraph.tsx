@@ -30,9 +30,10 @@ type GraphState =
 
 interface FamilyGraphProps {
   data: FamilyData
+  avatarUrls: ReadonlyMap<string, string>
 }
 
-export function FamilyGraph({ data }: FamilyGraphProps): JSX.Element {
+export function FamilyGraph({ avatarUrls, data }: FamilyGraphProps): JSX.Element {
   const [graphState, setGraphState] = useState<GraphState>({ status: 'loading' })
   const [nodes, setNodes, onNodesChange] = useNodesState<FamilyGraphNode>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<FamilyGraphEdge>([])
@@ -40,7 +41,7 @@ export function FamilyGraph({ data }: FamilyGraphProps): JSX.Element {
   useEffect(() => {
     let active = true
 
-    void layoutFamilyGraph(data)
+    void layoutFamilyGraph(data, avatarUrls)
       .then((graph) => {
         if (!active) return
         setNodes(graph.nodes)
@@ -56,7 +57,7 @@ export function FamilyGraph({ data }: FamilyGraphProps): JSX.Element {
     return () => {
       active = false
     }
-  }, [data, setEdges, setNodes])
+  }, [avatarUrls, data, setEdges, setNodes])
 
   return (
     <section aria-label="Family graph" className="family-graph">

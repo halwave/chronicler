@@ -6,8 +6,11 @@ import type { FamilyGraph, FamilyGraphNode } from '../types/graph.ts'
 
 const elk = new ELK({ workerUrl: elkWorkerUrl })
 
-export async function layoutFamilyGraph(data: FamilyData): Promise<FamilyGraph> {
-  const graph = createFamilyGraph(data)
+export async function layoutFamilyGraph(
+  data: FamilyData,
+  avatarUrls: ReadonlyMap<string, string>,
+): Promise<FamilyGraph> {
+  const graph = createFamilyGraph(data, avatarUrls)
   const layoutInput: ElkNode = {
     id: 'family',
     layoutOptions: {
