@@ -1,0 +1,37 @@
+.family-graph {
+  background: #f8fafc;
+  border: 1px solid #d7dce2;
+  border-radius: 0.5rem;
+  height: min(78vh, 820px);
+  min-height: 420px;
+  overflow: hidden;
+  position: relative;
+}
+
+.graph-message {
+  color: #5b6472;
+  left: 50%;
+  margin: 0;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.graph-message--error {
+  color: #9f2424;
+  text-align: center;
+  width: min(90%, 36rem);
+}
+
+.family-graph .react-flow__handle {
+  background: #64748b;
+  border: 0;
+  height: 6px;
+  opacity: 0;
+  width: 6px;
+}
+
+.family-graph .react-flow__edge-path {
+  stroke: #94a3b8;
+  stroke-width: 1.5;
+}

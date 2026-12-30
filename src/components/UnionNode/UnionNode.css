@@ -1,0 +1,13 @@
+.union-junction {
+  background: #64748b;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #64748b;
+  height: 100%;
+  width: 100%;
+}
+
+.union-junction--selected {
+  background: #2563eb;
+  box-shadow: 0 0 0 3px rgb(37 99 235 / 25%);
+}
