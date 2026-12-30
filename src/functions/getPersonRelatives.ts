@@ -23,15 +23,17 @@ export function getPersonRelatives(
   const partnerIds = new Set<string>()
   const childIds = new Set<string>()
 
-  for (const link of data.parentLinks) {
-    if (link.childId === personId) {
-      if (link.kind === 'biological') {
-        biologicalParentIds.add(link.parentId)
-      } else {
-        otherParentIds.add(link.parentId)
+  for (const group of data.parentGroups) {
+    for (const parent of group.parents) {
+      if (group.childId === personId) {
+        if (parent.kind === 'biological') {
+          biologicalParentIds.add(parent.parentId)
+        } else {
+          otherParentIds.add(parent.parentId)
+        }
       }
+      if (parent.parentId === personId) childIds.add(group.childId)
     }
-    if (link.parentId === personId) childIds.add(link.childId)
   }
 
   for (const union of Object.values(data.unions)) {

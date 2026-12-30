@@ -21,18 +21,27 @@ describe('family validation', () => {
     }
   })
 
-  it('accepts foster parent links', () => {
+  it('accepts foster parent relationships', () => {
     const input = {
       ...sampleFamily,
-      parentLinks: [
-        ...sampleFamily.parentLinks,
-        { parentId: 'p2', childId: 'p7', kind: 'foster' },
+      parentGroups: [
+        ...sampleFamily.parentGroups,
+        {
+          childId: 'p7',
+          parents: [{ parentId: 'p2', kind: 'foster' }],
+        },
       ],
     }
 
     const result = validateFamilyInput(input)
 
     expect(result.success).toBe(true)
+  })
+
+  it('rejects the unsupported parentLinks format', () => {
+    const result = validateFamilyInput({ ...sampleFamily, parentLinks: [] })
+
+    expect(result.success).toBe(false)
   })
 
   it('omits a malformed person during schema validation with a warning', () => {
@@ -74,8 +83,15 @@ describe('family validation', () => {
   it('rejects a dangling person reference during data validation', () => {
     const input = {
       ...sampleFamily,
-      parentLinks: sampleFamily.parentLinks.map((link, index) =>
-        index === 0 ? { ...link, parentId: 'missing' } : link,
+      parentGroups: sampleFamily.parentGroups.map((group, index) =>
+        index === 0
+          ? {
+              ...group,
+              parents: group.parents.map((parent, parentIndex) =>
+                parentIndex === 0 ? { ...parent, parentId: 'missing' } : parent,
+              ),
+            }
+          : group,
       ),
     }
 
@@ -84,7 +100,7 @@ describe('family validation', () => {
     expect(result.success).toBe(false)
     if (!result.success) {
       expect(result.errors).toContainEqual({
-        path: 'parentLinks.0.parentId',
+        path: 'parentGroups.0.parents.0.parentId',
         message: 'Unknown parent id "missing".',
       })
     }
@@ -93,8 +109,8 @@ describe('family validation', () => {
   it('treats inherited property names as unknown union IDs', () => {
     const input = {
       ...sampleFamily,
-      parentLinks: sampleFamily.parentLinks.map((link, index) =>
-        index === 0 ? { ...link, unionId: 'toString' } : link,
+      parentGroups: sampleFamily.parentGroups.map((group, index) =>
+        index === 0 ? { ...group, unionId: 'toString' } : group,
       ),
     }
 
@@ -103,8 +119,32 @@ describe('family validation', () => {
     expect(result.success).toBe(false)
     if (!result.success) {
       expect(result.errors).toContainEqual({
-        path: 'parentLinks.0.unionId',
+        path: 'parentGroups.0.unionId',
         message: 'Unknown union id "toString".',
+      })
+    }
+  })
+
+  it('requires a union parent group to include both partners', () => {
+    const input = {
+      ...sampleFamily,
+      parentGroups: sampleFamily.parentGroups.map((group, index) =>
+        index === 0
+          ? {
+              ...group,
+              parents: group.parents.filter((parent) => parent.parentId !== 'p2'),
+            }
+          : group,
+      ),
+    }
+
+    const result = validateFamilyInput(input)
+
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.errors).toContainEqual({
+        path: 'parentGroups.0.parents',
+        message: 'A parent group linked to union "u1" must list both partners exactly once.',
       })
     }
   })
@@ -112,9 +152,12 @@ describe('family validation', () => {
   it('rejects parent-child cycles', () => {
     const input = {
       ...sampleFamily,
-      parentLinks: [
-        ...sampleFamily.parentLinks,
-        { parentId: 'p3', childId: 'p1', kind: 'adopted' },
+      parentGroups: [
+        ...sampleFamily.parentGroups,
+        {
+          childId: 'p1',
+          parents: [{ parentId: 'p3', kind: 'adopted' }],
+        },
       ],
     }
 
@@ -129,7 +172,10 @@ describe('family validation', () => {
   it('rejects duplicate parent links', () => {
     const input = {
       ...sampleFamily,
-      parentLinks: [...sampleFamily.parentLinks, sampleFamily.parentLinks[0]],
+      parentGroups: [
+        ...sampleFamily.parentGroups,
+        sampleFamily.parentGroups[0],
+      ],
     }
 
     const result = validateFamilyInput(input)
@@ -187,12 +233,15 @@ describe('family validation', () => {
     }
   })
 
-  it('warns for malformed links with valid references', () => {
+  it('warns for malformed parent relationships with valid references', () => {
     const input = {
       ...sampleFamily,
-      parentLinks: [
-        ...sampleFamily.parentLinks,
-        { parentId: 'p1', childId: 'p2', kind: 'unsupported' },
+      parentGroups: [
+        ...sampleFamily.parentGroups,
+        {
+          childId: 'p2',
+          parents: [{ parentId: 'p1', kind: 'unsupported' }],
+        },
       ],
     }
 
@@ -202,18 +251,23 @@ describe('family validation', () => {
     if (result.success) {
       expect(
         result.warnings.some(
-          (warning) => warning.path === `parentLinks.${sampleFamily.parentLinks.length}.kind`,
+          (warning) =>
+            warning.path ===
+            `parentGroups.${sampleFamily.parentGroups.length}.parents.0.kind`,
         ),
       ).toBe(true)
     }
   })
 
-  it('rejects dangling references even when a parent link is malformed', () => {
+  it('rejects dangling references even when a parent relationship is malformed', () => {
     const input = {
       ...sampleFamily,
-      parentLinks: [
-        ...sampleFamily.parentLinks,
-        { parentId: 'missing', childId: 'p2', kind: 'unsupported' },
+      parentGroups: [
+        ...sampleFamily.parentGroups,
+        {
+          childId: 'p2',
+          parents: [{ parentId: 'missing', kind: 'unsupported' }],
+        },
       ],
     }
 
@@ -222,7 +276,7 @@ describe('family validation', () => {
     expect(result.success).toBe(false)
     if (!result.success) {
       expect(result.errors).toContainEqual({
-        path: `parentLinks.${sampleFamily.parentLinks.length}.parentId`,
+        path: `parentGroups.${sampleFamily.parentGroups.length}.parents.0.parentId`,
         message: 'Unknown parent id "missing".',
       })
     }

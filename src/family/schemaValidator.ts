@@ -1,13 +1,13 @@
 import {
   familyEnvelopeSchema,
-  parentLinkSchema,
+  parentGroupSchema,
   personSchema,
   unionSchema,
+  type ParentGroup,
   type FamilyUnion,
-  type ParentLink,
   type Person,
 } from './schema.ts'
-import { validateParentLinkReferences } from './referenceValidator.ts'
+import { validateParentGroupReferences } from './referenceValidator.ts'
 import type { FamilyValidationResult, ValidationIssue } from './validationTypes.ts'
 
 function issuesAtPath(
@@ -30,8 +30,12 @@ export function validateFamilySchema(input: unknown): FamilyValidationResult {
     }
   }
 
-  const { meta, people: rawPeople, unions: rawUnions, parentLinks: rawLinks } =
-    fileResult.data
+  const {
+    meta,
+    people: rawPeople,
+    unions: rawUnions,
+    parentGroups: rawGroups,
+  } = fileResult.data
   const errors: ValidationIssue[] = []
   const warnings: ValidationIssue[] = []
 
@@ -73,17 +77,19 @@ export function validateFamilySchema(input: unknown): FamilyValidationResult {
   }
   const unions: Record<string, FamilyUnion> = Object.fromEntries(unionEntries)
 
-  const parentLinks: ParentLink[] = []
-  for (const [index, value] of rawLinks.entries()) {
-    const result = parentLinkSchema.safeParse(value)
+  const parentGroups: ParentGroup[] = []
+  for (const [index, value] of rawGroups.entries()) {
+    const result = parentGroupSchema.safeParse(value)
     if (!result.success) {
-      warnings.push(...issuesAtPath(result.error.issues, `parentLinks.${index}`))
-      errors.push(...validateParentLinkReferences(value, index, people, unions))
+      warnings.push(...issuesAtPath(result.error.issues, `parentGroups.${index}`))
+      errors.push(...validateParentGroupReferences(value, index, people, unions))
       continue
     }
-    parentLinks.push(result.data)
+
+    errors.push(...validateParentGroupReferences(value, index, people, unions))
+    parentGroups.push(result.data)
   }
 
   if (errors.length > 0) return { success: false, errors, warnings }
-  return { success: true, data: { meta, people, unions, parentLinks }, warnings }
+  return { success: true, data: { meta, people, unions, parentGroups }, warnings }
 }

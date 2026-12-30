@@ -1,5 +1,9 @@
 import type { JSX } from 'react'
 import { Handle, Position } from '@xyflow/react'
+import {
+  PERSON_PARTNER_SOURCE_HANDLE_ID,
+  PERSON_PARTNER_TARGET_HANDLE_ID,
+} from '../../constants/graph.ts'
 
 const handleStyle = {
   border: 0,
@@ -8,7 +12,13 @@ const handleStyle = {
   width: 6,
 }
 
-export function GraphNodeHandles(): JSX.Element {
+interface GraphNodeHandlesProps {
+  includePartnerHandles?: boolean
+}
+
+export function GraphNodeHandles({
+  includePartnerHandles = false,
+}: GraphNodeHandlesProps): JSX.Element {
   return (
     <>
       <Handle
@@ -23,6 +33,24 @@ export function GraphNodeHandles(): JSX.Element {
         style={handleStyle}
         type="source"
       />
+      {includePartnerHandles && (
+        <>
+          <Handle
+            id={PERSON_PARTNER_TARGET_HANDLE_ID}
+            isConnectable={false}
+            position={Position.Left}
+            style={handleStyle}
+            type="target"
+          />
+          <Handle
+            id={PERSON_PARTNER_SOURCE_HANDLE_ID}
+            isConnectable={false}
+            position={Position.Right}
+            style={handleStyle}
+            type="source"
+          />
+        </>
+      )}
     </>
   )
 }

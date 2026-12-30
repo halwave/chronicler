@@ -2,3 +2,7 @@
   stroke: var(--mantine-color-gray-5);
   stroke-width: 1.5;
 }
+
+.family-graph .react-flow__node-union {
+  cursor: default;
+}

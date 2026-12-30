@@ -122,66 +122,46 @@
       "endDate": null
     }
   },
-  "parentLinks": [
+  "parentGroups": [
     {
-      "parentId": "p1",
       "childId": "p3",
       "unionId": "u1",
-      "kind": "biological"
+      "parents": [
+        { "parentId": "p1", "kind": "biological" },
+        { "parentId": "p2", "kind": "biological" }
+      ]
     },
     {
-      "parentId": "p2",
-      "childId": "p3",
-      "unionId": "u1",
-      "kind": "biological"
-    },
-    {
-      "parentId": "p3",
       "childId": "p6",
       "unionId": "u2",
-      "kind": "biological"
+      "parents": [
+        { "parentId": "p3", "kind": "biological" },
+        { "parentId": "p4", "kind": "biological" }
+      ]
     },
     {
-      "parentId": "p4",
       "childId": "p6",
-      "unionId": "u2",
-      "kind": "biological"
+      "parents": [{ "parentId": "p5", "kind": "step" }]
     },
     {
-      "parentId": "p5",
       "childId": "p6",
-      "unionId": "u3",
-      "kind": "step"
+      "parents": [{ "parentId": "p9", "kind": "step" }]
     },
     {
-      "parentId": "p9",
-      "childId": "p6",
-      "unionId": "u4",
-      "kind": "step"
-    },
-    {
-      "parentId": "p3",
       "childId": "p7",
       "unionId": "u3",
-      "kind": "biological"
+      "parents": [
+        { "parentId": "p3", "kind": "biological" },
+        { "parentId": "p5", "kind": "biological" }
+      ]
     },
     {
-      "parentId": "p5",
-      "childId": "p7",
-      "unionId": "u3",
-      "kind": "biological"
-    },
-    {
-      "parentId": "p4",
       "childId": "p8",
       "unionId": "u4",
-      "kind": "biological"
-    },
-    {
-      "parentId": "p9",
-      "childId": "p8",
-      "unionId": "u4",
-      "kind": "biological"
+      "parents": [
+        { "parentId": "p4", "kind": "biological" },
+        { "parentId": "p9", "kind": "biological" }
+      ]
     }
   ]
 }

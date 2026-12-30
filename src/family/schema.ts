@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { parentLinkKindSchema, unionStatusSchema } from './enums.ts'
+import { parentRelationshipKindSchema, unionStatusSchema } from './enums.ts'
 
 const idSchema = z.string().min(1)
 const dateSchema = z.iso.date()
@@ -34,11 +34,15 @@ export const unionSchema = z.object({
   endDate: dateSchema.nullable(),
 })
 
-export const parentLinkSchema = z.object({
+export const parentRelationshipSchema = z.object({
   parentId: idSchema,
+  kind: parentRelationshipKindSchema,
+})
+
+export const parentGroupSchema = z.object({
   childId: idSchema,
   unionId: idSchema.optional(),
-  kind: parentLinkKindSchema,
+  parents: z.array(parentRelationshipSchema).min(1),
 })
 
 const idRecordSchema = z.custom<Record<string, unknown>>(isIdRecord, {
@@ -49,17 +53,18 @@ export const familyEnvelopeSchema = z.object({
   meta: familyMetaSchema,
   people: idRecordSchema,
   unions: idRecordSchema,
-  parentLinks: z.array(z.unknown()),
-})
+  parentGroups: z.array(z.unknown()),
+}).strict()
 
 export type Person = z.infer<typeof personSchema>
 export type FamilyUnion = z.infer<typeof unionSchema>
-export type ParentLink = z.infer<typeof parentLinkSchema>
+export type ParentRelationship = z.infer<typeof parentRelationshipSchema>
+export type ParentGroup = z.infer<typeof parentGroupSchema>
 export type FamilyMeta = z.infer<typeof familyMetaSchema>
 
 export interface FamilyData {
   meta: FamilyMeta
   people: Record<string, Person>
   unions: Record<string, FamilyUnion>
-  parentLinks: ParentLink[]
+  parentGroups: ParentGroup[]
 }

@@ -29,7 +29,7 @@ export function PersonNode({ data, selected }: NodeProps<PersonGraphNode>): JSX.
       withBorder
       w="100%"
     >
-      <GraphNodeHandles />
+      <GraphNodeHandles includePartnerHandles />
       <Group align="center" gap="sm" wrap="nowrap">
         <PersonAvatar name={person.name} size="small" url={data.avatarUrl} />
         <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>

@@ -22,17 +22,17 @@ To avoid circular references and support multi-parent/remarriage scenarios, repr
 
 ### Rules
 
-The top-level object contains `meta`, `people`, `unions`, and `parentLinks`. `meta.title` is required. The `people` and `unions` records are ID-keyed objects; each record's `id` must match its key.
+The top-level object contains `meta`, `people`, `unions`, and `parentGroups`. `meta.title` is required. The `people` and `unions` records are ID-keyed objects; each record's `id` must match its key.
 
-`parentLinks` is the sole source of parent-child relationships; unions do not contain a `children` list.
+`parentGroups` is the sole source of parent-child relationships; unions do not contain a `children` list. Each group has one `childId`, a non-empty `parents` list of `{ parentId, kind }` entries, and an optional `unionId`. A group with `unionId` must list both partners of that union exactly once; it connects the child to that union's junction. A group without `unionId` connects each listed parent directly to the child. Use separate groups when parent relationships do not come from the same union.
 
-Every ID referenced in `unions.*.partners`, `parentLinks[].parentId`, and `parentLinks[].childId` must exist in `people`. When `parentLinks[].unionId` is present, it must reference an existing union.
+Every ID referenced in `unions.*.partners`, `parentGroups[].childId`, and `parentGroups[].parents[].parentId` must exist in `people`. When `parentGroups[].unionId` is present, it must reference an existing union and the group's parent IDs must match its partners.
 
-Each person must have `id`, `name`, and `birthDate`. `birthLocation` is optional free-form text (for example, city, region, and country); `deathDate`, `avatar`, `bio`, and `primaryOccupation` are optional, and `deathDate` may also be `null`. `secondaryOccupations`, when present, is a list of strings. The details view omits optional fields and relationship groups that have no data. Each union must have `id`, `partners`, `status`, `startDate`, and `endDate`; it represents one pairing of exactly two distinct people. A person may appear in multiple unions over time; a remarriage is a separate union, while each union's status and dates describe that pairing. `endDate` may be `null`. A person's union date ranges must not overlap; a null `endDate` means the range is ongoing. Each parent link must have `parentId`, `childId`, and `kind`; `unionId` is optional. All non-null dates use the full `YYYY-MM-DD` format.
+Each person must have `id`, `name`, and `birthDate`. `birthLocation` is optional free-form text (for example, city, region, and country); `deathDate`, `avatar`, `bio`, and `primaryOccupation` are optional, and `deathDate` may also be `null`. `secondaryOccupations`, when present, is a list of strings. The details view omits optional fields and relationship groups that have no data. Each union must have `id`, `partners`, `status`, `startDate`, and `endDate`; it represents one pairing of exactly two distinct people. A person may appear in multiple unions over time; a remarriage is a separate union, while each union's status and dates describe that pairing. `endDate` may be `null`. A person's union date ranges must not overlap; a null `endDate` means the range is ongoing. All non-null dates use the full `YYYY-MM-DD` format.
 
-The closed `unions.*.status` values are `married`, `widowed`, `divorced`, and `separated`. The closed `parentLinks[].kind` values are `biological`, `step`, `adopted`, and `foster`. Biological and non-biological parent links are displayed separately; parent edges are solid for biological links and dotted for all other kinds. When a union-child edge combines link kinds, it is displayed as non-biological if any contributing link is non-biological. Relationship kinds do not record care-history dates or transitions.
+The closed `unions.*.status` values are `married`, `widowed`, `divorced`, and `separated`. The closed `parentGroups[].parents[].kind` values are `biological`, `step`, `adopted`, and `foster`. Biological and non-biological parent relationships are displayed separately; direct parent edges are solid for biological relationships and dotted for all other kinds. A union-child edge is displayed as non-biological if any parent relationship in the group is non-biological. Relationship kinds do not record care-history dates or transitions.
 
-Recoverable malformed individual records must produce clear warnings and be omitted without preventing other usable people and relationships from appearing in the graph. Any dangling ID reference is a fatal validation error and must reject the entire imported dataset. Parent-child cycles, a birth date after a death date, a union start date after its end date, overlapping union date ranges for one person, duplicate parent links, and parent links whose union does not include that parent are also fatal. On any fatal validation error, or if an import cannot be parsed or has no usable people, leave the currently displayed graph unchanged and show a clear error.
+Recoverable malformed individual records must produce clear warnings and be omitted without preventing other usable people and relationships from appearing in the graph. Any dangling ID reference is a fatal validation error and must reject the entire imported dataset. Parent-child cycles, a birth date after a death date, a union start date after its end date, overlapping union date ranges for one person, duplicate parent-child relationships, and union-linked parent groups that do not list both partners exactly once are also fatal. On any fatal validation error, or if an import cannot be parsed or has no usable people, leave the currently displayed graph unchanged and show a clear error.
 
 `avatar` stores a relative asset path (e.g., `photos/p1.webp`) relative to the folder containing the family JSON file. Match assets by exact relative path, including subfolders. If multiple files match, use the first one. Handle missing images gracefully with a fallback placeholder.
 
@@ -101,7 +101,7 @@ Surface clear, readable errors for unusable input and warnings for recoverable i
 
 Goal: Render the interactive family graph from validated data.
 
-Transform people and unions into @xyflow/react nodes and edges (use junction/union nodes for partnerships).
+Transform people and unions into @xyflow/react nodes and edges. Use a junction node when a union has children; render childless unions as a direct line between partners.
 
 Integrate elkjs for automatic hierarchical/layered positioning.
 

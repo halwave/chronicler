@@ -7,7 +7,7 @@ export const unionStatusSchema = z.enum([
   'separated',
 ])
 
-export const parentLinkKindSchema = z.enum([
+export const parentRelationshipKindSchema = z.enum([
   'biological',
   'step',
   'adopted',

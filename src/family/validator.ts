@@ -1,9 +1,13 @@
-import type { FamilyData, FamilyUnion, ParentLink, Person } from './schema.ts'
-import { validateParentLinkReferences } from './referenceValidator.ts'
+import type {
+  FamilyData,
+  FamilyUnion,
+  ParentGroup,
+  Person,
+} from './schema.ts'
 import type { ValidationIssue } from './validationTypes.ts'
 
 function hasParentCycle(
-  links: ParentLink[],
+  links: { parentId: string; childId: string }[],
   people: Record<string, Person>,
 ): boolean {
   const childrenByParent = new Map<string, string[]>()
@@ -84,36 +88,36 @@ function validateUnions(
   return errors
 }
 
-function validateParentLinks(
-  links: ParentLink[],
+function validateParentGroups(
+  groups: ParentGroup[],
   people: Record<string, Person>,
-  unions: Record<string, FamilyUnion>,
 ): ValidationIssue[] {
   const errors: ValidationIssue[] = []
   const parentPairs = new Set<string>()
-  const usableLinks: ParentLink[] = []
+  const usableLinks: { parentId: string; childId: string }[] = []
 
-  for (const [index, link] of links.entries()) {
-    const pairKey = JSON.stringify([link.parentId, link.childId])
-    if (parentPairs.has(pairKey)) {
-      errors.push({
-        path: `parentLinks.${index}`,
-        message: 'Duplicate parent-child link.',
-      })
-    }
-    parentPairs.add(pairKey)
+  for (const [groupIndex, group] of groups.entries()) {
+    for (const [parentIndex, parent] of group.parents.entries()) {
+      const pairKey = JSON.stringify([parent.parentId, group.childId])
+      if (parentPairs.has(pairKey)) {
+        errors.push({
+          path: `parentGroups.${groupIndex}.parents.${parentIndex}`,
+          message: 'Duplicate parent-child link.',
+        })
+      }
+      parentPairs.add(pairKey)
 
-    errors.push(...validateParentLinkReferences(link, index, people, unions))
-    if (
-      Object.hasOwn(people, link.parentId) &&
-      Object.hasOwn(people, link.childId)
-    ) {
-      usableLinks.push(link)
+      if (
+        Object.hasOwn(people, parent.parentId) &&
+        Object.hasOwn(people, group.childId)
+      ) {
+        usableLinks.push({ parentId: parent.parentId, childId: group.childId })
+      }
     }
   }
 
   if (hasParentCycle(usableLinks, people)) {
-    errors.push({ path: 'parentLinks', message: 'Parent-child cycles are not allowed.' })
+    errors.push({ path: 'parentGroups', message: 'Parent-child cycles are not allowed.' })
   }
   return errors
 }
@@ -172,7 +176,7 @@ export function validateFamilyData(data: FamilyData): ValidationIssue[] {
   return [
     ...validatePeople(data.people),
     ...validateUnions(data.unions, data.people),
-    ...validateParentLinks(data.parentLinks, data.people, data.unions),
+    ...validateParentGroups(data.parentGroups, data.people),
     ...validateUnionDates(data.unions),
   ]
 }

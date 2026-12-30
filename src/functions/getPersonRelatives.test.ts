@@ -18,10 +18,18 @@ describe('get person relatives', () => {
   it('separates biological parents from other parent relationships', () => {
     const familyWithFosterParent = {
       ...sampleFamilyData,
-      parentLinks: sampleFamilyData.parentLinks.map((link) =>
-        link.parentId === 'p5' && link.childId === 'p6'
-          ? { ...link, kind: 'foster' as const }
-          : link,
+      parentGroups: sampleFamilyData.parentGroups.map((group) =>
+        group.childId === 'p6' &&
+        group.parents.some((parent) => parent.parentId === 'p5')
+          ? {
+              ...group,
+              parents: group.parents.map((parent) =>
+                parent.parentId === 'p5'
+                  ? { ...parent, kind: 'foster' as const }
+                  : parent,
+              ),
+            }
+          : group,
       ),
     }
     const relatives = getPersonRelatives(familyWithFosterParent, 'p6')
