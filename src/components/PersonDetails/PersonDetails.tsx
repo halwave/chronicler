@@ -1,8 +1,36 @@
 import type { JSX } from 'react'
-import { Button, Divider, Drawer, Group, List, Stack, Text, Title } from '@mantine/core'
+import {
+  Badge,
+  Button,
+  Divider,
+  Drawer,
+  Group,
+  List,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core'
 import type { Person } from '../../family/schema.ts'
-import type { PersonRelatives } from '../../functions/getPersonRelatives.ts'
+import type {
+  OtherParent,
+  PersonRelatives,
+} from '../../functions/getPersonRelatives.ts'
 import { PersonAvatar } from '../PersonAvatar/PersonAvatar.tsx'
+
+const parentKindLabels: Record<OtherParent['kind'], string> = {
+  step: 'Step',
+  adopted: 'Adoptive',
+  foster: 'Foster',
+}
+
+interface PersonLinkItem {
+  person: Person
+  kind?: OtherParent['kind']
+}
+
+function toPersonLinkItems(people: Person[]): PersonLinkItem[] {
+  return people.map((person) => ({ person }))
+}
 
 interface PersonDetailsProps {
   avatarUrl: string | undefined
@@ -19,10 +47,23 @@ export function PersonDetails({
   person,
   relatives,
 }: PersonDetailsProps): JSX.Element {
-  const relativeGroups: { label: string; people: Person[] }[] = [
-    { label: 'Parents', people: relatives.parents },
-    { label: 'Partners', people: relatives.partners },
-    { label: 'Children', people: relatives.children },
+  const relativeGroups: { label: string; people: PersonLinkItem[] }[] = [
+    {
+      label: 'Biological parents',
+      people: toPersonLinkItems(relatives.biologicalParents),
+    },
+    {
+      label: 'Other parents',
+      people: relatives.otherParents,
+    },
+    {
+      label: 'Partners',
+      people: toPersonLinkItems(relatives.partners),
+    },
+    {
+      label: 'Children',
+      people: toPersonLinkItems(relatives.children),
+    },
   ]
 
   return (
@@ -64,15 +105,22 @@ export function PersonDetails({
               </Text>
             ) : (
               <List listStyleType="none" spacing="xs">
-                {people.map((relative) => (
+                {people.map(({ kind, person: relative }) => (
                   <List.Item key={relative.id}>
-                    <Button
-                      onClick={() => onSelectPerson(relative.id)}
-                      type="button"
-                      variant="subtle"
-                    >
-                      {relative.name}
-                    </Button>
+                    <Group gap="xs">
+                      <Button
+                        onClick={() => onSelectPerson(relative.id)}
+                        type="button"
+                        variant="subtle"
+                      >
+                        {relative.name}
+                      </Button>
+                      {kind && (
+                        <Badge color="gray" size="sm" variant="light">
+                          {parentKindLabels[kind]}
+                        </Badge>
+                      )}
+                    </Group>
                   </List.Item>
                 ))}
               </List>

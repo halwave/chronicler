@@ -13,9 +13,11 @@ export interface UnionNodeData extends Record<string, unknown> {
 export type PersonGraphNode = Node<PersonNodeData, 'person'>
 export type UnionGraphNode = Node<UnionNodeData, 'union'>
 export type FamilyGraphNode = PersonGraphNode | UnionGraphNode
-export type FamilyGraphEdge = Edge<{
-  relationship: 'parent' | 'union-partner'
-}>
+export type GraphParentKind = 'biological' | 'other'
+export type FamilyGraphEdgeData =
+  | { relationship: 'parent'; parentKind: GraphParentKind }
+  | { relationship: 'union-partner' }
+export type FamilyGraphEdge = Edge<FamilyGraphEdgeData>
 
 export interface FamilyGraph {
   nodes: FamilyGraphNode[]

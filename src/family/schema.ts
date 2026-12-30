@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { parentLinkKindSchema, unionStatusSchema } from './enums.ts'
 
-const idSchema: z.ZodString = z.string().min(1)
-const dateSchema: z.ZodISODate = z.iso.date()
+const idSchema = z.string().min(1)
+const dateSchema = z.iso.date()
 
 function isIdRecord(value: unknown): value is Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false

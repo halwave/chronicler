@@ -1,6 +1,7 @@
 import type { FamilyValidationResult } from '../data/loader.ts'
 import type { FamilyData } from '../family/schema.ts'
 import type { ValidationIssue } from '../family/validationTypes.ts'
+import { getErrorMessage } from '../functions/getErrorMessage.ts'
 import { createAvatarAssets, type AvatarAssets } from './createAvatarAssets.ts'
 import { readFamilyFile } from './readFamilyFile.ts'
 
@@ -54,7 +55,7 @@ export async function readFamilyFolder(files: File[]): Promise<FamilyFolderResul
       familyFileName: familyFile.name,
     }
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : String(error)
+    const message = getErrorMessage(error)
     return {
       success: false,
       errors: [{ path: 'familyFolder', message: `Could not load image assets: ${message}` }],

@@ -11,4 +11,5 @@ export const parentLinkKindSchema = z.enum([
   'biological',
   'step',
   'adopted',
+  'foster',
 ])

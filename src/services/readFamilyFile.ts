@@ -1,4 +1,5 @@
 import { parseFamilyJson, type FamilyValidationResult } from '../data/loader.ts'
+import { getErrorMessage } from '../functions/getErrorMessage.ts'
 
 function fileReadFailure(file: File, message: string): FamilyValidationResult {
   return {
@@ -33,8 +34,7 @@ export function readFamilyFile(file: File): Promise<FamilyValidationResult> {
     try {
       reader.readAsText(file)
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error)
-      resolve(fileReadFailure(file, message))
+      resolve(fileReadFailure(file, getErrorMessage(error)))
     }
   })
 }

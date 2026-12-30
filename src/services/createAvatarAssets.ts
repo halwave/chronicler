@@ -2,10 +2,9 @@ import type { FamilyData } from '../family/schema.ts'
 
 export interface AvatarAssets {
   avatarUrls: ReadonlyMap<string, string>
-  objectUrls: string[]
 }
 
-export function revokeAvatarUrls(objectUrls: readonly string[]): void {
+export function revokeAvatarUrls(objectUrls: Iterable<string>): void {
   for (const objectUrl of objectUrls) {
     URL.revokeObjectURL(objectUrl)
   }
@@ -17,11 +16,10 @@ export function createAvatarAssets(
   data: FamilyData,
 ): AvatarAssets {
   const avatarUrls = new Map<string, string>()
-  const objectUrls: string[] = []
   const familyPath = familyFile.webkitRelativePath
   const rootFolderEnd = familyPath.indexOf('/')
   if (rootFolderEnd < 0) {
-    return { avatarUrls, objectUrls }
+    return { avatarUrls }
   }
 
   const familyRelativePath = familyPath.slice(rootFolderEnd + 1)
@@ -60,12 +58,11 @@ export function createAvatarAssets(
 
       const objectUrl = URL.createObjectURL(file)
       avatarUrls.set(avatarPath, objectUrl)
-      objectUrls.push(objectUrl)
     }
   } catch (error: unknown) {
-    revokeAvatarUrls(objectUrls)
+    revokeAvatarUrls(avatarUrls.values())
     throw error
   }
 
-  return { avatarUrls, objectUrls }
+  return { avatarUrls }
 }

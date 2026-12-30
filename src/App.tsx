@@ -8,6 +8,7 @@ import { validateFamilyInput, type FamilyValidationResult } from './data/loader.
 import type { FamilyData } from './family/schema.ts'
 import type { ValidationIssue } from './family/validationTypes.ts'
 import { getPersonRelatives } from './functions/getPersonRelatives.ts'
+import { getErrorMessage } from './functions/getErrorMessage.ts'
 import { revokeAvatarUrls } from './services/createAvatarAssets.ts'
 import { readFamilyFolder } from './services/readFamilyFolder.ts'
 import './App.css'
@@ -34,30 +35,40 @@ function describeFamily(data: FamilyData): string {
   return `${data.meta.title}: ${peopleCount} ${peopleLabel}`
 }
 
-const initialFamilyData: FamilyData | undefined = sampleResult.success
-  ? sampleResult.data
-  : undefined
-const initialNotice: AppNotice = sampleResult.success
-  ? createNotice(
-      sampleResult.warnings.length > 0 ? 'warning' : 'success',
-      `${describeFamily(sampleResult.data)} loaded.`,
-      sampleResult.warnings,
-    )
-  : createNotice('error', 'Sample data validation failed.', sampleResult.errors)
+const initialState = sampleResult.success
+  ? {
+      familyData: sampleResult.data,
+      familyNotice: createNotice(
+        sampleResult.warnings.length > 0 ? 'warning' : 'success',
+        `${describeFamily(sampleResult.data)} loaded.`,
+        sampleResult.warnings,
+      ),
+    }
+  : {
+      familyData: undefined,
+      familyNotice: createNotice(
+        'error',
+        'Sample data validation failed.',
+        sampleResult.errors,
+      ),
+    }
 
 function App(): JSX.Element {
-  const [familyData, setFamilyData] = useState<FamilyData | undefined>(initialFamilyData)
-  const [familyNotice, setFamilyNotice] = useState<AppNotice>(initialNotice)
+  const [familyData, setFamilyData] = useState<FamilyData | undefined>(
+    initialState.familyData,
+  )
+  const [familyNotice, setFamilyNotice] = useState<AppNotice>(
+    initialState.familyNotice,
+  )
   const [avatarUrls, setAvatarUrls] = useState<ReadonlyMap<string, string>>(
     () => new Map(),
   )
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null)
-  const avatarObjectUrls = useRef<string[]>([])
   const importRequestId = useRef<number>(0)
 
   useEffect(
-    () => () => revokeAvatarUrls(avatarObjectUrls.current),
-    [],
+    () => () => revokeAvatarUrls(avatarUrls.values()),
+    [avatarUrls],
   )
 
   function handleFamilyFolderSelected(files: File[]): void {
@@ -67,7 +78,7 @@ function App(): JSX.Element {
 
     void readFamilyFolder(files).then((result) => {
       if (requestId !== importRequestId.current) {
-        if (result.success) revokeAvatarUrls(result.assets.objectUrls)
+        if (result.success) revokeAvatarUrls(result.assets.avatarUrls.values())
         return
       }
 
@@ -82,8 +93,6 @@ function App(): JSX.Element {
         return
       }
 
-      revokeAvatarUrls(avatarObjectUrls.current)
-      avatarObjectUrls.current = result.assets.objectUrls
       setAvatarUrls(result.assets.avatarUrls)
       setFamilyData(result.data)
       setSelectedPersonId(null)
@@ -96,7 +105,7 @@ function App(): JSX.Element {
       )
     }).catch((error: unknown) => {
       if (requestId !== importRequestId.current) return
-      const message = error instanceof Error ? error.message : String(error)
+      const message = getErrorMessage(error)
       setFamilyNotice(
         createNotice(
           'error',
@@ -149,7 +158,7 @@ function App(): JSX.Element {
   return (
     <Container component="main" className="app-shell" size="xl">
       <Stack gap="lg">
-        <header className="app-header">
+        <header>
           <Group align="flex-start" justify="space-between">
             <Stack gap={4}>
               <Text c="teal" fw={700} size="xs" tt="uppercase">
@@ -172,7 +181,7 @@ function App(): JSX.Element {
         </Paper>
         {renderNotice(familyNotice)}
         {familyData && (
-          <div className="app-workspace">
+          <>
             <FamilyGraph
               avatarUrls={avatarUrls}
               data={familyData}
@@ -188,7 +197,7 @@ function App(): JSX.Element {
                 relatives={selectedRelatives}
               />
             )}
-          </div>
+          </>
         )}
       </Stack>
     </Container>

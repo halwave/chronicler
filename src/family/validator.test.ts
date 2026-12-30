@@ -3,22 +3,31 @@ import sampleFamily from '../../sample-data/sample-family.json'
 import {
   parseFamilyJson,
   validateFamilyInput,
-  type FamilyValidationResult,
 } from '../data/loader.ts'
 import { validateFamilySchema } from './schemaValidator.ts'
 
-function validateInput(input: unknown): FamilyValidationResult {
-  return validateFamilyInput(input)
-}
-
 describe('family validation', () => {
   it('accepts the sample family without warnings', () => {
-    const result = validateInput(sampleFamily)
+    const result = validateFamilyInput(sampleFamily)
 
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.warnings).toEqual([])
     }
+  })
+
+  it('accepts foster parent links', () => {
+    const input = {
+      ...sampleFamily,
+      parentLinks: [
+        ...sampleFamily.parentLinks,
+        { parentId: 'p2', childId: 'p7', kind: 'foster' },
+      ],
+    }
+
+    const result = validateFamilyInput(input)
+
+    expect(result.success).toBe(true)
   })
 
   it('omits a malformed person during schema validation with a warning', () => {
@@ -49,7 +58,7 @@ describe('family validation', () => {
       },
     }
 
-    const result = validateInput(input)
+    const result = validateFamilyInput(input)
 
     expect(result.success).toBe(true)
     if (result.success) {
@@ -65,7 +74,7 @@ describe('family validation', () => {
       ),
     }
 
-    const result = validateInput(input)
+    const result = validateFamilyInput(input)
 
     expect(result.success).toBe(false)
     if (!result.success) {
@@ -85,7 +94,7 @@ describe('family validation', () => {
       ],
     }
 
-    const result = validateInput(input)
+    const result = validateFamilyInput(input)
 
     expect(result.success).toBe(false)
     if (!result.success) {
@@ -99,7 +108,7 @@ describe('family validation', () => {
       parentLinks: [...sampleFamily.parentLinks, sampleFamily.parentLinks[0]],
     }
 
-    const result = validateInput(input)
+    const result = validateFamilyInput(input)
 
     expect(result.success).toBe(false)
     if (!result.success) {
@@ -116,7 +125,7 @@ describe('family validation', () => {
       },
     }
 
-    const dateResult = validateInput(invalidBirthAndDeath)
+    const dateResult = validateFamilyInput(invalidBirthAndDeath)
     expect(dateResult.success).toBe(false)
     if (!dateResult.success) {
       expect(dateResult.errors.some((error) => error.path === 'people.p1.deathDate')).toBe(true)
@@ -130,7 +139,7 @@ describe('family validation', () => {
       },
     }
 
-    const overlapResult = validateInput(overlappingUnions)
+    const overlapResult = validateFamilyInput(overlappingUnions)
     expect(overlapResult.success).toBe(false)
     if (!overlapResult.success) {
       expect(overlapResult.errors.some((error) => error.message.includes('overlaps'))).toBe(true)

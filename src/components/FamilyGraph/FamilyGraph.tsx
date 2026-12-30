@@ -2,18 +2,21 @@ import { useEffect, useState, type JSX } from 'react'
 import {
   Background,
   Controls,
+  Panel,
   ReactFlow,
   useEdgesState,
   useNodesState,
   type NodeTypes,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
+import { Group, Paper, Stack, Text } from '@mantine/core'
 import type { FamilyData } from '../../family/schema.ts'
 import { layoutFamilyGraph } from '../../services/layoutFamilyGraph.ts'
 import type {
   FamilyGraphEdge,
   FamilyGraphNode,
 } from '../../types/graph.ts'
+import { getErrorMessage } from '../../functions/getErrorMessage.ts'
 import { GraphSelectionController } from './GraphSelectionController.tsx'
 import { PersonNode } from '../PersonNode/PersonNode.tsx'
 import { UnionNode } from '../UnionNode/UnionNode.tsx'
@@ -58,7 +61,7 @@ export function FamilyGraph({
       })
       .catch((error: unknown) => {
         if (!active) return
-        const message = error instanceof Error ? error.message : String(error)
+        const message = getErrorMessage(error)
         setGraphState({ status: 'error', message })
       })
 
@@ -99,8 +102,29 @@ export function FamilyGraph({
           panOnDrag
           zoomOnScroll
         >
-          <Background color="#d7dce2" gap={24} size={1} />
+          <Background color="var(--family-graph-grid-color)" gap={24} size={1} />
           <Controls showInteractive={false} />
+          <Panel position="top-left">
+            <Paper
+              aria-label="Parent relationship lines"
+              px="sm"
+              py="xs"
+              radius="sm"
+              role="group"
+              withBorder
+            >
+              <Stack gap={4}>
+                <Group gap="xs">
+                  <span className="family-graph__legend-line" />
+                  <Text size="xs">Biological</Text>
+                </Group>
+                <Group gap="xs">
+                  <span className="family-graph__legend-line family-graph__legend-line--other" />
+                  <Text size="xs">Step, adoptive, or foster</Text>
+                </Group>
+              </Stack>
+            </Paper>
+          </Panel>
           <GraphSelectionController selectedPersonId={selectedPersonId} />
         </ReactFlow>
       )}

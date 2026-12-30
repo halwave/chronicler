@@ -12,8 +12,8 @@
 }
 
 .person-card--selected {
-  border-color: #2563eb;
-  box-shadow: 0 0 0 3px rgb(37 99 235 / 18%);
+  border-color: rgb(var(--family-graph-selection-rgb));
+  box-shadow: 0 0 0 3px rgb(var(--family-graph-selection-rgb) / 18%);
 }
 
 .person-card__details {
@@ -32,6 +32,6 @@
 }
 
 .person-card__years {
-  color: #64748b;
+  color: var(--family-graph-neutral-color);
   font-size: 0.8rem;
 }

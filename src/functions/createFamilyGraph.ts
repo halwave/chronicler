@@ -1,4 +1,4 @@
-import type { FamilyData } from '../family/schema.ts'
+import type { FamilyData, ParentLink } from '../family/schema.ts'
 import {
   PERSON_NODE_HEIGHT,
   PERSON_NODE_WIDTH,
@@ -8,17 +8,50 @@ import type {
   FamilyGraph,
   FamilyGraphEdge,
   FamilyGraphNode,
+  GraphParentKind,
 } from '../types/graph.ts'
 
+interface UnionChildEdge {
+  unionId: string
+  childId: string
+  parentKind: GraphParentKind
+}
+
+function encodeId(id: string): string {
+  return `${id.length}:${id}`
+}
+
+function graphParentKind(kind: ParentLink['kind']): GraphParentKind {
+  return kind === 'biological' ? 'biological' : 'other'
+}
+
 export function getGraphNodeId(kind: 'person' | 'union', id: string): string {
-  return `${kind}:${id.length}:${id}`
+  return `${kind}:${encodeId(id)}`
 }
 
 function edgeId(
   kind: 'union-partner' | 'union-child' | 'parent-child',
   ...ids: string[]
 ): string {
-  return `${kind}:${ids.map((id) => `${id.length}:${id}`).join('')}`
+  return `${kind}:${ids.map(encodeId).join('')}`
+}
+
+function createParentEdge(
+  id: string,
+  source: string,
+  target: string,
+  parentKind: GraphParentKind,
+): FamilyGraphEdge {
+  return {
+    id,
+    source,
+    target,
+    data: { relationship: 'parent', parentKind },
+    style:
+      parentKind === 'biological'
+        ? undefined
+        : { strokeDasharray: '2 4', strokeLinecap: 'round' },
+  }
 }
 
 export function createFamilyGraph(
@@ -63,27 +96,40 @@ export function createFamilyGraph(
     }
   }
 
-  const unionChildren = new Set<string>()
+  const unionChildren = new Map<string, UnionChildEdge>()
   for (const link of data.parentLinks) {
+    const parentKind = graphParentKind(link.kind)
     if (link.unionId) {
       const key = edgeId('union-child', link.unionId, link.childId)
-      if (unionChildren.has(key)) continue
-      unionChildren.add(key)
-      edges.push({
-        id: key,
-        source: getGraphNodeId('union', link.unionId),
-        target: getGraphNodeId('person', link.childId),
-        data: { relationship: 'parent' },
-      })
+      const child: UnionChildEdge = unionChildren.get(key) ?? {
+        unionId: link.unionId,
+        childId: link.childId,
+        parentKind: 'biological',
+      }
+      if (parentKind === 'other') child.parentKind = parentKind
+      unionChildren.set(key, child)
       continue
     }
 
-    edges.push({
-      id: edgeId('parent-child', link.parentId, link.childId),
-      source: getGraphNodeId('person', link.parentId),
-      target: getGraphNodeId('person', link.childId),
-      data: { relationship: 'parent' },
-    })
+    edges.push(
+      createParentEdge(
+        edgeId('parent-child', link.parentId, link.childId),
+        getGraphNodeId('person', link.parentId),
+        getGraphNodeId('person', link.childId),
+        parentKind,
+      ),
+    )
+  }
+
+  for (const [id, child] of unionChildren) {
+    edges.push(
+      createParentEdge(
+        id,
+        getGraphNodeId('union', child.unionId),
+        getGraphNodeId('person', child.childId),
+        child.parentKind,
+      ),
+    )
   }
 
   return { nodes, edges }

@@ -1,9 +1,15 @@
 .family-graph {
+  --family-graph-edge-color: #94a3b8;
+  --family-graph-grid-color: #d7dce2;
+  --family-graph-neutral-color: #64748b;
+  --family-graph-selection-rgb: 37 99 235;
+
   background: #f8fafc;
-  border: 1px solid #d7dce2;
+  border: 1px solid var(--family-graph-grid-color);
   border-radius: 0.5rem;
   height: min(78vh, 820px);
   min-height: 420px;
+  min-width: 0;
   overflow: hidden;
   position: relative;
 }
@@ -24,7 +30,7 @@
 }
 
 .family-graph .react-flow__handle {
-  background: #64748b;
+  background: var(--family-graph-neutral-color);
   border: 0;
   height: 6px;
   opacity: 0;
@@ -32,6 +38,17 @@
 }
 
 .family-graph .react-flow__edge-path {
-  stroke: #94a3b8;
+  stroke: var(--family-graph-edge-color);
   stroke-width: 1.5;
+}
+
+.family-graph__legend-line {
+  border-top: 2px solid var(--family-graph-neutral-color);
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1.5rem;
+}
+
+.family-graph__legend-line--other {
+  border-top-style: dotted;
 }
