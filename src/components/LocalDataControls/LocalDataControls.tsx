@@ -1,44 +1,36 @@
 import type { JSX } from 'react'
-import './LocalDataControls.css'
+import { Button, Group, Stack, Text, FileButton } from '@mantine/core'
 
 interface LocalDataControlsProps {
-  onFamilyFileSelected: (file: File) => void
-  onAvatarFilesSelected: (files: File[]) => void
+  onFamilyFolderSelected: (files: File[]) => void
 }
 
 export function LocalDataControls({
-  onAvatarFilesSelected,
-  onFamilyFileSelected,
+  onFamilyFolderSelected,
 }: LocalDataControlsProps): JSX.Element {
   return (
-    <section aria-label="Local data controls" className="local-data-controls">
-      <label>
-        Load family JSON
-        <input
-          accept=".json,application/json"
-          aria-label="Load family JSON"
-          onChange={(event) => {
-            const file = event.currentTarget.files?.item(0)
-            event.currentTarget.value = ''
-            if (file) onFamilyFileSelected(file)
-          }}
-          type="file"
-        />
-      </label>
-      <label>
-        Select image folder
-        <input
-          aria-label="Select image folder"
+    <section aria-label="Local data controls">
+      <Group align="center" gap="lg">
+        <FileButton
           multiple
-          onChange={(event) => {
-            const files = Array.from(event.currentTarget.files ?? [])
-            event.currentTarget.value = ''
-            if (files.length > 0) onAvatarFilesSelected(files)
-          }}
-          type="file"
-          webkitdirectory=""
-        />
-      </label>
+          onChange={onFamilyFolderSelected}
+          inputProps={{ webkitdirectory: '' }}
+        >
+          {({ onClick }) => (
+            <Button onClick={onClick} size="md">
+              Choose family folder
+            </Button>
+          )}
+        </FileButton>
+        <Stack gap={2}>
+          <Text fw={600} size="sm">
+            Load a family and its photos together
+          </Text>
+          <Text c="dimmed" size="sm">
+            Select a folder containing one family JSON file and its relative-path images.
+          </Text>
+        </Stack>
+      </Group>
     </section>
   )
 }

@@ -1,5 +1,5 @@
 import { useState, type JSX } from 'react'
-import './PersonAvatar.css'
+import { Avatar } from '@mantine/core'
 
 interface PersonAvatarProps {
   name: string
@@ -18,14 +18,18 @@ function getInitials(name: string): string {
 export function PersonAvatar({ name, size, url }: PersonAvatarProps): JSX.Element {
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | undefined>()
   const showImage = url !== undefined && url !== failedAvatarUrl
+  const avatarSize = size === 'small' ? 48 : 112
 
   return (
-    <div aria-hidden="true" className={`person-avatar person-avatar--${size}`}>
-      {showImage ? (
-        <img alt="" onError={() => setFailedAvatarUrl(url)} src={url} />
-      ) : (
-        getInitials(name)
-      )}
-    </div>
+    <Avatar
+      alt=""
+      aria-hidden="true"
+      radius="xl"
+      size={avatarSize}
+      src={showImage ? url : undefined}
+      onError={() => setFailedAvatarUrl(url)}
+    >
+      {getInitials(name)}
+    </Avatar>
   )
 }

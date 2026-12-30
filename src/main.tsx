@@ -1,5 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { MantineProvider } from '@mantine/core'
+import '@mantine/core/styles.css'
 import './index.css'
 import App from './App.tsx'
 
@@ -10,6 +12,15 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <App />
+    <MantineProvider
+      theme={{
+        defaultRadius: 'md',
+        fontFamily:
+          'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+        primaryColor: 'teal',
+      }}
+    >
+      <App />
+    </MantineProvider>
   </StrictMode>,
 )

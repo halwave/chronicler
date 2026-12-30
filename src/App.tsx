@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type JSX } from 'react'
 import sampleFamily from '../sample-data/sample-family.json'
+import { Alert, Badge, Container, Group, List, Paper, Stack, Text, Title } from '@mantine/core'
 import { FamilyGraph } from './components/FamilyGraph/FamilyGraph.tsx'
 import { LocalDataControls } from './components/LocalDataControls/LocalDataControls.tsx'
 import { PersonDetails } from './components/PersonDetails/PersonDetails.tsx'
@@ -7,8 +8,8 @@ import { validateFamilyInput, type FamilyValidationResult } from './data/loader.
 import type { FamilyData } from './family/schema.ts'
 import type { ValidationIssue } from './family/validationTypes.ts'
 import { getPersonRelatives } from './functions/getPersonRelatives.ts'
-import { createAvatarAssets, type AvatarAssets } from './services/createAvatarAssets.ts'
-import { readFamilyFile } from './services/readFamilyFile.ts'
+import { revokeAvatarUrls } from './services/createAvatarAssets.ts'
+import { readFamilyFolder } from './services/readFamilyFolder.ts'
 import './App.css'
 
 const sampleResult: FamilyValidationResult = validateFamilyInput(sampleFamily)
@@ -47,7 +48,6 @@ const initialNotice: AppNotice = sampleResult.success
 function App(): JSX.Element {
   const [familyData, setFamilyData] = useState<FamilyData | undefined>(initialFamilyData)
   const [familyNotice, setFamilyNotice] = useState<AppNotice>(initialNotice)
-  const [assetNotice, setAssetNotice] = useState<AppNotice | undefined>()
   const [avatarUrls, setAvatarUrls] = useState<ReadonlyMap<string, string>>(
     () => new Map(),
   )
@@ -56,98 +56,84 @@ function App(): JSX.Element {
   const importRequestId = useRef<number>(0)
 
   useEffect(
-    () => () => {
-      for (const objectUrl of avatarObjectUrls.current) {
-        URL.revokeObjectURL(objectUrl)
-      }
-    },
+    () => () => revokeAvatarUrls(avatarObjectUrls.current),
     [],
   )
 
-  function handleFamilyFileSelected(file: File): void {
+  function handleFamilyFolderSelected(files: File[]): void {
     const requestId = importRequestId.current + 1
     importRequestId.current = requestId
-    setFamilyNotice(createNotice('loading', `Reading ${file.name}...`))
+    setFamilyNotice(createNotice('loading', 'Reading family folder...'))
 
-    void readFamilyFile(file).then((result) => {
-      if (requestId !== importRequestId.current) return
+    void readFamilyFolder(files).then((result) => {
+      if (requestId !== importRequestId.current) {
+        if (result.success) revokeAvatarUrls(result.assets.objectUrls)
+        return
+      }
 
       if (!result.success) {
         setFamilyNotice(
           createNotice(
             'error',
-            `Could not load ${file.name}; the current graph was kept.`,
+            'Could not load the selected folder; the current graph was kept.',
             [...result.errors, ...result.warnings],
           ),
         )
         return
       }
 
+      revokeAvatarUrls(avatarObjectUrls.current)
+      avatarObjectUrls.current = result.assets.objectUrls
+      setAvatarUrls(result.assets.avatarUrls)
       setFamilyData(result.data)
       setSelectedPersonId(null)
       setFamilyNotice(
         createNotice(
           result.warnings.length > 0 ? 'warning' : 'success',
-          `${describeFamily(result.data)} loaded from ${file.name}.`,
+          `${describeFamily(result.data)} loaded from ${result.familyFileName} with ${result.assets.avatarUrls.size} matching photos.`,
           result.warnings,
+        ),
+      )
+    }).catch((error: unknown) => {
+      if (requestId !== importRequestId.current) return
+      const message = error instanceof Error ? error.message : String(error)
+      setFamilyNotice(
+        createNotice(
+          'error',
+          `Could not read the selected folder; the current graph was kept.`,
+          [{ path: 'familyFolder', message }],
         ),
       )
     })
   }
 
-  function handleAvatarFilesSelected(files: File[]): void {
-    let nextAssets: AvatarAssets
-    try {
-      nextAssets = createAvatarAssets(files)
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error)
-      setAssetNotice(createNotice('error', `Could not load image folder: ${message}`))
-      return
-    }
-
-    if (nextAssets.avatarUrls.size === 0) {
-      setAssetNotice(
-        createNotice(
-          'error',
-          'No folder-relative image paths were found; the current images were kept.',
-        ),
-      )
-      return
-    }
-
-    for (const objectUrl of avatarObjectUrls.current) {
-      URL.revokeObjectURL(objectUrl)
-    }
-    avatarObjectUrls.current = nextAssets.objectUrls
-    setAvatarUrls(nextAssets.avatarUrls)
-    setAssetNotice(
-      createNotice(
-        'success',
-        `Loaded ${nextAssets.avatarUrls.size} image assets. Avatar paths match exactly.`,
-      ),
-    )
-  }
-
   function renderNotice(notice: AppNotice): JSX.Element {
     const isError = notice.kind === 'error'
-    const className = `app-notice app-notice--${notice.kind}`
+    const color = {
+      error: 'red',
+      loading: 'blue',
+      success: 'teal',
+      warning: 'yellow',
+    }[notice.kind]
 
     return (
-      <div
-        className={className}
+      <Alert
+        color={color}
         role={isError ? 'alert' : 'status'}
+        title={notice.kind === 'error' ? 'Could not load family data' : undefined}
+        variant="light"
       >
-        <p>{notice.message}</p>
+        <Text size="sm">{notice.message}</Text>
         {notice.issues.length > 0 && (
-          <ul>
+          <List mt="xs" size="sm">
             {notice.issues.map((issue, index) => (
-              <li key={`${issue.path}-${index}`}>
+              <List.Item key={`${issue.path}-${index}`}>
                 {issue.path}: {issue.message}
-              </li>
+              </List.Item>
             ))}
-          </ul>
+          </List>
         )}
-      </div>
+      </Alert>
     )
   }
 
@@ -161,39 +147,51 @@ function App(): JSX.Element {
     selectedPerson?.avatar ? avatarUrls.get(selectedPerson.avatar) : undefined
 
   return (
-    <main className="app-shell">
-      <header className="app-header">
-        <h1>Chronicler</h1>
-        <p>{familyData ? `${describeFamily(familyData)}.` : 'No usable family data is loaded.'}</p>
-      </header>
-      <LocalDataControls
-        onAvatarFilesSelected={handleAvatarFilesSelected}
-        onFamilyFileSelected={handleFamilyFileSelected}
-      />
-      <div className="app-notices">
+    <Container component="main" className="app-shell" size="xl">
+      <Stack gap="lg">
+        <header className="app-header">
+          <Group align="flex-start" justify="space-between">
+            <Stack gap={4}>
+              <Text c="teal" fw={700} size="xs" tt="uppercase">
+                Private family graph
+              </Text>
+              <Title order={1}>Chronicler</Title>
+              <Text c="dimmed">
+                {familyData
+                  ? describeFamily(familyData)
+                  : 'No usable family data is loaded.'}
+              </Text>
+            </Stack>
+            <Badge color="teal" mt="xs" variant="light">
+              Local only
+            </Badge>
+          </Group>
+        </header>
+        <Paper p="md" radius="lg" withBorder>
+          <LocalDataControls onFamilyFolderSelected={handleFamilyFolderSelected} />
+        </Paper>
         {renderNotice(familyNotice)}
-        {assetNotice && renderNotice(assetNotice)}
-      </div>
-      {familyData && (
-        <div className="app-workspace">
-          <FamilyGraph
-            avatarUrls={avatarUrls}
-            data={familyData}
-            onSelectedPersonChange={setSelectedPersonId}
-            selectedPersonId={selectedPersonId}
-          />
-          {selectedPerson && selectedRelatives && (
-            <PersonDetails
-              avatarUrl={selectedAvatarUrl}
-              onClose={() => setSelectedPersonId(null)}
-              onSelectPerson={setSelectedPersonId}
-              person={selectedPerson}
-              relatives={selectedRelatives}
+        {familyData && (
+          <div className="app-workspace">
+            <FamilyGraph
+              avatarUrls={avatarUrls}
+              data={familyData}
+              onSelectedPersonChange={setSelectedPersonId}
+              selectedPersonId={selectedPersonId}
             />
-          )}
-        </div>
-      )}
-    </main>
+            {selectedPerson && selectedRelatives && (
+              <PersonDetails
+                avatarUrl={selectedAvatarUrl}
+                onClose={() => setSelectedPersonId(null)}
+                onSelectPerson={setSelectedPersonId}
+                person={selectedPerson}
+                relatives={selectedRelatives}
+              />
+            )}
+          </div>
+        )}
+      </Stack>
+    </Container>
   )
 }
 

@@ -265,7 +265,7 @@ The closed `unions.*.status` values are `married`, `widowed`, `divorced`, and `s
 
 Recoverable malformed individual records must produce clear warnings and be omitted without preventing other usable people and relationships from appearing in the graph. Any dangling ID reference is a fatal validation error and must reject the entire imported dataset. Parent-child cycles, a birth date after a death date, a union start date after its end date, overlapping union date ranges for one person, duplicate parent links, and parent links whose union does not include that parent are also fatal. On any fatal validation error, or if an import cannot be parsed or has no usable people, leave the currently displayed graph unchanged and show a clear error.
 
-`avatar` stores a relative asset path (e.g., `photos/p1.webp`). Match assets by exact relative path, including subfolders. If multiple files match, use the first one. Handle missing images gracefully with a fallback placeholder.
+`avatar` stores a relative asset path (e.g., `photos/p1.webp`) relative to the folder containing the family JSON file. Match assets by exact relative path, including subfolders. If multiple files match, use the first one. Handle missing images gracefully with a fallback placeholder.
 
 ## 4. Repository & Privacy Rules
 
@@ -354,16 +354,15 @@ Enable:
 
 Goal: Load real private family data from the user's machine without a backend.
 
-Add a UI control to load a local .json file (file picker / drag-and-drop) using FileReader.
+Add a UI control to select the folder containing the family JSON and its related assets; use FileReader to load the single family JSON file in that folder.
 
-Add a UI control to select a local folder of image assets (using webkitdirectory / object URLs) and map exact relative avatar paths (e.g., photos/p1.webp) in memory.
+Use the selected folder's files (webkitdirectory / object URLs) to map exact relative avatar paths from the JSON file's directory (e.g., photos/p1.webp) in memory.
 
 Keep sample-data as the default fallback when no local file is loaded.
 
 #### Manual Checkpoint:
 
-- Loading a local JSON file updates the graph immediately with no network requests.
-- Selecting a local image folder resolves avatars onto matching nodes; missing images show a clean fallback.
+- Selecting a family folder loads its JSON and resolves relative images onto matching nodes; missing images show a clean fallback.
 - Browser DevTools Network tab confirms zero outbound data requests.
 
 ### Phase 4 — Person Details View (v2)

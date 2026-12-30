@@ -1,8 +1,8 @@
 import type { JSX } from 'react'
+import { Button, Divider, Drawer, Group, List, Stack, Text, Title } from '@mantine/core'
 import type { Person } from '../../family/schema.ts'
 import type { PersonRelatives } from '../../functions/getPersonRelatives.ts'
 import { PersonAvatar } from '../PersonAvatar/PersonAvatar.tsx'
-import './PersonDetails.css'
 
 interface PersonDetailsProps {
   avatarUrl: string | undefined
@@ -26,56 +26,60 @@ export function PersonDetails({
   ]
 
   return (
-    <aside aria-label={`Details for ${person.name}`} className="person-details">
-      <header className="person-details__header">
-        <h2>Person details</h2>
-        <button onClick={onClose} type="button">
-          Close
-        </button>
-      </header>
-      <div className="person-details__identity">
-        <PersonAvatar name={person.name} size="large" url={avatarUrl} />
-        <h3>{person.name}</h3>
-      </div>
-      <dl className="person-details__dates">
-        <dt>Born</dt>
-        <dd>{person.birthDate}</dd>
-        {person.deathDate && (
-          <>
-            <dt>Died</dt>
-            <dd>{person.deathDate}</dd>
-          </>
+    <Drawer
+      aria-label={`Details for ${person.name}`}
+      closeButtonProps={{ 'aria-label': 'Close person details' }}
+      onClose={onClose}
+      opened
+      position="right"
+      size={420}
+      title="Person details"
+    >
+      <Stack gap="lg">
+        <Group align="center" gap="md">
+          <PersonAvatar name={person.name} size="large" url={avatarUrl} />
+          <Stack gap={4}>
+            <Title order={2}>{person.name}</Title>
+            <Text c="dimmed">Born {person.birthDate}</Text>
+            {person.deathDate && <Text c="dimmed">Died {person.deathDate}</Text>}
+          </Stack>
+        </Group>
+        {person.bio && (
+          <section>
+            <Text fw={600} mb="xs">
+              Biography
+            </Text>
+            <Text style={{ whiteSpace: 'pre-wrap' }}>{person.bio}</Text>
+          </section>
         )}
-      </dl>
-      {person.bio && (
-        <section className="person-details__bio">
-          <h3>Biography</h3>
-          <p>{person.bio}</p>
-        </section>
-      )}
-      <div className="person-details__relatives">
+        <Divider />
         {relativeGroups.map(({ label, people }) => (
           <section aria-label={label} key={label}>
-            <h3>{label}</h3>
+            <Text fw={600} mb="xs">
+              {label}
+            </Text>
             {people.length === 0 ? (
-              <p>None listed.</p>
+              <Text c="dimmed" size="sm">
+                None listed.
+              </Text>
             ) : (
-              <ul>
+              <List listStyleType="none" spacing="xs">
                 {people.map((relative) => (
-                  <li key={relative.id}>
-                    <button
+                  <List.Item key={relative.id}>
+                    <Button
                       onClick={() => onSelectPerson(relative.id)}
                       type="button"
+                      variant="subtle"
                     >
                       {relative.name}
-                    </button>
-                  </li>
+                    </Button>
+                  </List.Item>
                 ))}
-              </ul>
+              </List>
             )}
           </section>
         ))}
-      </div>
-    </aside>
+      </Stack>
+    </Drawer>
   )
 }
