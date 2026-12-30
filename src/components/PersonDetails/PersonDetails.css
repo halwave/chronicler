@@ -1,0 +1,91 @@
+.person-details {
+  align-self: stretch;
+  background: #fff;
+  border: 1px solid #d7dce2;
+  border-radius: 0.5rem;
+  flex: 0 0 min(22rem, 34%);
+  max-height: min(78vh, 820px);
+  overflow: auto;
+  padding: 1rem;
+}
+
+.person-details__header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.person-details__header h2,
+.person-details__identity h3,
+.person-details__bio h3,
+.person-details__relatives h3 {
+  margin: 0;
+}
+
+.person-details__identity {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.person-details__dates {
+  display: grid;
+  gap: 0.35rem 0.75rem;
+  grid-template-columns: auto 1fr;
+  margin: 0;
+}
+
+.person-details__dates dt {
+  color: #5b6472;
+  font-weight: 600;
+}
+
+.person-details__dates dd {
+  margin: 0;
+}
+
+.person-details__bio p {
+  white-space: pre-wrap;
+}
+
+.person-details__relatives {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.person-details__relatives ul {
+  list-style: none;
+  margin: 0.4rem 0 0;
+  padding: 0;
+}
+
+.person-details__relatives button,
+.person-details__header button {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.35rem;
+  color: #1d4ed8;
+  cursor: pointer;
+  font: inherit;
+  padding: 0.35rem 0.6rem;
+}
+
+.person-details__relatives li + li {
+  margin-top: 0.35rem;
+}
+
+@media (max-width: 900px) {
+  .person-details {
+    bottom: 0.5rem;
+    flex: none;
+    max-height: none;
+    position: absolute;
+    right: 0.5rem;
+    top: 0.5rem;
+    width: min(22rem, calc(100% - 1rem));
+    z-index: 10;
+  }
+}

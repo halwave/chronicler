@@ -44,8 +44,25 @@
   color: #425466;
 }
 
+.app-workspace {
+  display: flex;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.app-workspace > .family-graph {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 @media (max-width: 600px) {
   .app-shell {
     padding: 1rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .app-workspace {
+    position: relative;
   }
 }

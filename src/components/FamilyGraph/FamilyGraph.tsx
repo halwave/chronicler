@@ -14,6 +14,7 @@ import type {
   FamilyGraphEdge,
   FamilyGraphNode,
 } from '../../types/graph.ts'
+import { GraphSelectionController } from './GraphSelectionController.tsx'
 import { PersonNode } from '../PersonNode/PersonNode.tsx'
 import { UnionNode } from '../UnionNode/UnionNode.tsx'
 import './FamilyGraph.css'
@@ -31,9 +32,16 @@ type GraphState =
 interface FamilyGraphProps {
   data: FamilyData
   avatarUrls: ReadonlyMap<string, string>
+  selectedPersonId: string | null
+  onSelectedPersonChange: (personId: string | null) => void
 }
 
-export function FamilyGraph({ avatarUrls, data }: FamilyGraphProps): JSX.Element {
+export function FamilyGraph({
+  avatarUrls,
+  data,
+  onSelectedPersonChange,
+  selectedPersonId,
+}: FamilyGraphProps): JSX.Element {
   const [graphState, setGraphState] = useState<GraphState>({ status: 'loading' })
   const [nodes, setNodes, onNodesChange] = useNodesState<FamilyGraphNode>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<FamilyGraphEdge>([])
@@ -80,13 +88,20 @@ export function FamilyGraph({ avatarUrls, data }: FamilyGraphProps): JSX.Element
           nodesConnectable={false}
           nodesDraggable={false}
           nodeTypes={nodeTypes}
+          onNodeClick={(_event, node) => {
+            onSelectedPersonChange(
+              node.type === 'person' ? node.data.person.id : null,
+            )
+          }}
           onEdgesChange={onEdgesChange}
           onNodesChange={onNodesChange}
+          onPaneClick={() => onSelectedPersonChange(null)}
           panOnDrag
           zoomOnScroll
         >
           <Background color="#d7dce2" gap={24} size={1} />
           <Controls showInteractive={false} />
+          <GraphSelectionController selectedPersonId={selectedPersonId} />
         </ReactFlow>
       )}
     </section>

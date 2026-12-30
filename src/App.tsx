@@ -2,9 +2,11 @@ import { useEffect, useRef, useState, type JSX } from 'react'
 import sampleFamily from '../sample-data/sample-family.json'
 import { FamilyGraph } from './components/FamilyGraph/FamilyGraph.tsx'
 import { LocalDataControls } from './components/LocalDataControls/LocalDataControls.tsx'
+import { PersonDetails } from './components/PersonDetails/PersonDetails.tsx'
 import { validateFamilyInput, type FamilyValidationResult } from './data/loader.ts'
 import type { FamilyData } from './family/schema.ts'
 import type { ValidationIssue } from './family/validationTypes.ts'
+import { getPersonRelatives } from './functions/getPersonRelatives.ts'
 import { createAvatarAssets, type AvatarAssets } from './services/createAvatarAssets.ts'
 import { readFamilyFile } from './services/readFamilyFile.ts'
 import './App.css'
@@ -49,6 +51,7 @@ function App(): JSX.Element {
   const [avatarUrls, setAvatarUrls] = useState<ReadonlyMap<string, string>>(
     () => new Map(),
   )
+  const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null)
   const avatarObjectUrls = useRef<string[]>([])
   const importRequestId = useRef<number>(0)
 
@@ -81,6 +84,7 @@ function App(): JSX.Element {
       }
 
       setFamilyData(result.data)
+      setSelectedPersonId(null)
       setFamilyNotice(
         createNotice(
           result.warnings.length > 0 ? 'warning' : 'success',
@@ -147,6 +151,15 @@ function App(): JSX.Element {
     )
   }
 
+  const selectedPerson =
+    familyData && selectedPersonId ? familyData.people[selectedPersonId] : undefined
+  const selectedRelatives =
+    familyData && selectedPerson
+      ? getPersonRelatives(familyData, selectedPerson.id)
+      : undefined
+  const selectedAvatarUrl =
+    selectedPerson?.avatar ? avatarUrls.get(selectedPerson.avatar) : undefined
+
   return (
     <main className="app-shell">
       <header className="app-header">
@@ -161,7 +174,25 @@ function App(): JSX.Element {
         {renderNotice(familyNotice)}
         {assetNotice && renderNotice(assetNotice)}
       </div>
-      {familyData && <FamilyGraph avatarUrls={avatarUrls} data={familyData} />}
+      {familyData && (
+        <div className="app-workspace">
+          <FamilyGraph
+            avatarUrls={avatarUrls}
+            data={familyData}
+            onSelectedPersonChange={setSelectedPersonId}
+            selectedPersonId={selectedPersonId}
+          />
+          {selectedPerson && selectedRelatives && (
+            <PersonDetails
+              avatarUrl={selectedAvatarUrl}
+              onClose={() => setSelectedPersonId(null)}
+              onSelectPerson={setSelectedPersonId}
+              person={selectedPerson}
+              relatives={selectedRelatives}
+            />
+          )}
+        </div>
+      )}
     </main>
   )
 }

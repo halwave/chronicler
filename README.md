@@ -16,6 +16,8 @@ pnpm dev
 
 Use **Load family JSON** to select a family file. Invalid files leave the current graph unchanged. Use **Select image folder** to load local assets; each image is matched to the exact relative path in its person's `avatar` field, with initials shown when an image is missing.
 
+Select a person in the graph to view their details and linked parents, partners, and children. Choose a relative in the details panel to select and focus that person in the graph.
+
 ## Checks and production build
 
 ```sh
