@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "title": "Sample Family Tree",
+    "schemaVersion": "1.3"
+  },
+  "people": {
+    "p1": {
+      "id": "p1",
+      "name": "Arthur Vance",
+      "birthDate": "1945-03-12",
+      "deathDate": "2018-08-29",
+      "avatar": "photos/p1.webp",
+      "bio": "Retired machinist and avid gardener."
+    },
+    "p2": {
+      "id": "p2",
+      "name": "Beatrice Vance",
+      "birthDate": "1948-11-04",
+      "deathDate": null,
+      "bio": "Former elementary school teacher."
+    },
+    "p3": {
+      "id": "p3",
+      "name": "Daniel Vance",
+      "birthDate": "1972-04-18",
+      "deathDate": null,
+      "avatar": "photos/p3.webp",
+      "bio": "Archivist and amateur woodworker."
+    },
+    "p4": {
+      "id": "p4",
+      "name": "Elena Rostova",
+      "birthDate": "1974-09-21",
+      "deathDate": null,
+      "avatar": "photos/p4.webp",
+      "bio": "Civil engineer who loves hiking."
+    },
+    "p5": {
+      "id": "p5",
+      "name": "Maya Lin",
+      "birthDate": "1978-01-30",
+      "deathDate": null,
+      "avatar": "photos/p5.webp",
+      "bio": "Botanist and photographer."
+    },
+    "p6": {
+      "id": "p6",
+      "name": "Chloe Vance",
+      "birthDate": "1998-05-09",
+      "deathDate": null,
+      "avatar": "photos/p6.webp",
+      "bio": "Graphic designer living in Toronto."
+    },
+    "p7": {
+      "id": "p7",
+      "name": "Noah Vance",
+      "birthDate": "2008-10-14",
+      "deathDate": null,
+      "avatar": "photos/p7.webp",
+      "bio": "High school student and robotics club lead."
+    },
+    "p8": {
+      "id": "p8",
+      "name": "Sofia O'Connor",
+      "birthDate": "2010-02-27",
+      "deathDate": null,
+      "bio": "Competitive swimmer."
+    },
+    "p9": {
+      "id": "p9",
+      "name": "Liam O'Connor",
+      "birthDate": "1971-06-15",
+      "deathDate": null,
+      "avatar": "photos/p9.webp",
+      "bio": "Chef and guitar player."
+    }
+  },
+  "unions": {
+    "u1": {
+      "id": "u1",
+      "partners": ["p1", "p2"],
+      "status": "widowed",
+      "startDate": "1968-06-15",
+      "endDate": "2018-08-29"
+    },
+    "u2": {
+      "id": "u2",
+      "partners": ["p3", "p4"],
+      "status": "divorced",
+      "startDate": "1995-06-10",
+      "endDate": "2004-11-02"
+    },
+    "u3": {
+      "id": "u3",
+      "partners": ["p3", "p5"],
+      "status": "married",
+      "startDate": "2006-09-23",
+      "endDate": null
+    },
+    "u4": {
+      "id": "u4",
+      "partners": ["p4", "p9"],
+      "status": "married",
+      "startDate": "2008-05-17",
+      "endDate": null
+    }
+  },
+  "parentLinks": [
+    {
+      "parentId": "p1",
+      "childId": "p3",
+      "unionId": "u1",
+      "kind": "biological"
+    },
+    {
+      "parentId": "p2",
+      "childId": "p3",
+      "unionId": "u1",
+      "kind": "biological"
+    },
+    {
+      "parentId": "p3",
+      "childId": "p6",
+      "unionId": "u2",
+      "kind": "biological"
+    },
+    {
+      "parentId": "p4",
+      "childId": "p6",
+      "unionId": "u2",
+      "kind": "biological"
+    },
+    {
+      "parentId": "p5",
+      "childId": "p6",
+      "unionId": "u3",
+      "kind": "step"
+    },
+    {
+      "parentId": "p9",
+      "childId": "p6",
+      "unionId": "u4",
+      "kind": "step"
+    },
+    {
+      "parentId": "p3",
+      "childId": "p7",
+      "unionId": "u3",
+      "kind": "biological"
+    },
+    {
+      "parentId": "p5",
+      "childId": "p7",
+      "unionId": "u3",
+      "kind": "biological"
+    },
+    {
+      "parentId": "p4",
+      "childId": "p8",
+      "unionId": "u4",
+      "kind": "biological"
+    },
+    {
+      "parentId": "p9",
+      "childId": "p8",
+      "unionId": "u4",
+      "kind": "biological"
+    }
+  ]
+}
