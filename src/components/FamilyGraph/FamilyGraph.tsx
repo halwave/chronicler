@@ -27,6 +27,11 @@ const nodeTypes: NodeTypes = {
   union: UnionNode,
 }
 
+const parentRelationshipLegend = [
+  ['Biological', 'solid'],
+  ['Non-biological', 'dotted'],
+] as const
+
 type GraphState =
   | { status: 'loading' }
   | { status: 'ready' }
@@ -133,24 +138,12 @@ export function FamilyGraph({
               withBorder
             >
               <Stack gap={4}>
-                <Group gap="xs">
-                  <Box
-                    style={{
-                      borderTop: '2px solid var(--mantine-color-gray-6)',
-                    }}
-                    w="1.5rem"
-                  />
-                  <Text size="xs">Biological</Text>
-                </Group>
-                <Group gap="xs">
-                  <Box
-                    style={{
-                      borderTop: '2px dotted var(--mantine-color-gray-6)',
-                    }}
-                    w="1.5rem"
-                  />
-                  <Text size="xs">Non-biological</Text>
-                </Group>
+                {parentRelationshipLegend.map(([label, lineStyle]) => (
+                  <Group gap="xs" key={label}>
+                    <Box style={{ borderTop: `2px ${lineStyle} var(--mantine-color-gray-6)` }} w="1.5rem" />
+                    <Text size="xs">{label}</Text>
+                  </Group>
+                ))}
               </Stack>
             </Paper>
           </Panel>

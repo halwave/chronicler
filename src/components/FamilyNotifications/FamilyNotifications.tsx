@@ -3,6 +3,13 @@ import { List, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
 import type { FamilyNotice } from '../../types/familyNotice.ts'
 
+const noticePresentation = {
+  error: { autoClose: 8000, color: 'red', title: 'Could not load family data' },
+  loading: { autoClose: false, color: 'blue', loading: true, title: 'Loading family data' },
+  success: { autoClose: 4500, color: 'teal' },
+  warning: { autoClose: 8000, color: 'yellow' },
+} as const
+
 interface FamilyNotificationsProps {
   notice: FamilyNotice | undefined
 }
@@ -22,25 +29,7 @@ export function FamilyNotifications({
 
     notifications.show({
       id: `family-notice-${notice.id}`,
-      autoClose:
-        notice.kind === 'loading'
-          ? false
-          : notice.kind === 'success'
-            ? 4500
-            : 8000,
-      color: {
-        error: 'red',
-        loading: 'blue',
-        success: 'teal',
-        warning: 'yellow',
-      }[notice.kind],
-      loading: notice.kind === 'loading',
-      title:
-        notice.kind === 'error'
-          ? 'Could not load family data'
-          : notice.kind === 'loading'
-            ? 'Loading family data'
-            : undefined,
+      ...noticePresentation[notice.kind],
       message: (
         <Stack gap={4}>
           <Text size="sm">{notice.message}</Text>

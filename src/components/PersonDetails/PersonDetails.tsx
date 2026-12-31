@@ -44,11 +44,14 @@ export function PersonDetails({
       people: relatives.children,
     },
   ].filter(({ people }) => people.length > 0)
+  const occupationDetails = [
+    { label: 'Primary', value: person.primaryOccupation },
+    { label: 'Also', value: person.secondaryOccupations?.join(', ') },
+  ].filter(({ value }) => Boolean(value))
   const hasPersonalDetails = Boolean(
     person.birthLocation ||
       person.bio ||
-      person.primaryOccupation ||
-      person.secondaryOccupations?.length,
+      occupationDetails.length,
   )
 
   return (
@@ -78,24 +81,16 @@ export function PersonDetails({
             <Text style={{ whiteSpace: 'pre-wrap' }}>{person.bio}</Text>
           </PersonDetailSection>
         )}
-        {(person.primaryOccupation || person.secondaryOccupations?.length) && (
+        {occupationDetails.length > 0 && (
           <PersonDetailSection title="Occupations">
-            {person.primaryOccupation && (
-              <Text>
+            {occupationDetails.map(({ label, value }) => (
+              <Text key={label}>
                 <Text span fw={600}>
-                  Primary:
+                  {label}:
                 </Text>{' '}
-                {person.primaryOccupation}
+                {value}
               </Text>
-            )}
-            {person.secondaryOccupations && person.secondaryOccupations.length > 0 && (
-              <Text>
-                <Text span fw={600}>
-                  Also:
-                </Text>{' '}
-                {person.secondaryOccupations.join(', ')}
-              </Text>
-            )}
+            ))}
           </PersonDetailSection>
         )}
         {hasPersonalDetails && relativeGroups.length > 0 && <Divider />}

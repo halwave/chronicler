@@ -16,41 +16,39 @@ interface GraphNodeHandlesProps {
   includePartnerHandles?: boolean
 }
 
+const graphNodeHandle = (
+  position: Position,
+  type: 'source' | 'target',
+  id?: string,
+): JSX.Element => (
+  <Handle
+    id={id}
+    isConnectable={false}
+    position={position}
+    style={handleStyle}
+    type={type}
+  />
+)
+
 export function GraphNodeHandles({
   includePartnerHandles = false,
 }: GraphNodeHandlesProps): JSX.Element {
   return (
     <>
-      <Handle
-        isConnectable={false}
-        position={Position.Top}
-        style={handleStyle}
-        type="target"
-      />
-      <Handle
-        isConnectable={false}
-        position={Position.Bottom}
-        style={handleStyle}
-        type="source"
-      />
-      {includePartnerHandles && (
-        <>
-          <Handle
-            id={PERSON_PARTNER_TARGET_HANDLE_ID}
-            isConnectable={false}
-            position={Position.Left}
-            style={handleStyle}
-            type="target"
-          />
-          <Handle
-            id={PERSON_PARTNER_SOURCE_HANDLE_ID}
-            isConnectable={false}
-            position={Position.Right}
-            style={handleStyle}
-            type="source"
-          />
-        </>
-      )}
+      {graphNodeHandle(Position.Top, 'target')}
+      {graphNodeHandle(Position.Bottom, 'source')}
+      {includePartnerHandles &&
+        graphNodeHandle(
+          Position.Left,
+          'target',
+          PERSON_PARTNER_TARGET_HANDLE_ID,
+        )}
+      {includePartnerHandles &&
+        graphNodeHandle(
+          Position.Right,
+          'source',
+          PERSON_PARTNER_SOURCE_HANDLE_ID,
+        )}
     </>
   )
 }
