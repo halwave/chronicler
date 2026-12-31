@@ -1,6 +1,6 @@
 # Chronicler
 
-Chronicler is a local-only viewer for exploring family relationship graphs. Choose a family JSON file to load it in the browser; photos are not required.
+Chronicler is a local-only viewer for exploring family relationship graphs. Choose a family JSON file to load it in the browser.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ pnpm install
 pnpm dev
 ```
 
-Use **Choose family JSON** to select a valid family JSON file. Invalid imports leave the current graph unchanged. Person nodes use initials instead of photos.
+Use **Choose family JSON** to select a valid family JSON file. Invalid imports leave the current graph unchanged.
 
 Select a person in the graph to view their details and linked parents, partners, and children. Choose a relative in the details drawer to select and focus that person in the graph.
 

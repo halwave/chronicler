@@ -1,23 +1,21 @@
 import type { FamilyUnion, Person } from './schema.ts'
 import type { ValidationIssue } from './validationTypes.ts'
 
-function readIdReference(value: unknown, field: string): string | undefined {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return undefined
-  }
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
-  const reference = Object.getOwnPropertyDescriptor(value, field)?.value
+function readIdReference(value: unknown, field: string): string | undefined {
+  if (!isRecord(value)) return undefined
+  const reference = value[field]
   return typeof reference === 'string' && reference.length > 0
     ? reference
     : undefined
 }
 
 function readArrayReference(value: unknown, field: string): unknown[] | undefined {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return undefined
-  }
-
-  const reference = Object.getOwnPropertyDescriptor(value, field)?.value
+  if (!isRecord(value)) return undefined
+  const reference = value[field]
   return Array.isArray(reference) ? reference : undefined
 }
 

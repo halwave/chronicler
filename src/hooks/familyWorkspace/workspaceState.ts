@@ -11,7 +11,6 @@ export interface FamilyWorkspaceState {
 
 export type FamilyWorkspaceAction =
   | { type: 'family-loaded'; data: FamilyData }
-  | { type: 'sample-fallback'; data: FamilyData | undefined }
   | { type: 'standalone-mode-changed'; isStandaloneViewer: boolean }
   | { type: 'selected-person-changed'; personId: string | null }
   | { type: 'notice-changed'; notice: FamilyNotice }
@@ -35,12 +34,6 @@ export function familyWorkspaceReducer(
 ): FamilyWorkspaceState {
   switch (action.type) {
     case 'family-loaded':
-      return {
-        ...state,
-        familyData: action.data,
-        selectedPersonId: null,
-      }
-    case 'sample-fallback':
       return {
         ...state,
         familyData: action.data,

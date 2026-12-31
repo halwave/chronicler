@@ -39,9 +39,6 @@ export function LocalDataControls({
           <Text fw={600} size="sm">
             Load a family or export an offline copy
           </Text>
-          <Text c="dimmed" size="sm">
-            Select one valid family JSON file. Photos are not required.
-          </Text>
           <Text c="dimmed" size="xs">
             The HTML includes family details and is not encrypted.
           </Text>

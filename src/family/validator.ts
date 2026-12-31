@@ -28,8 +28,7 @@ function hasParentCycle(
   let processed = 0
 
   while (ready.length > 0) {
-    const personId = ready.pop()
-    if (personId === undefined) continue
+    const personId = ready.pop()!
     processed += 1
 
     for (const childId of childrenByParent.get(personId) ?? []) {

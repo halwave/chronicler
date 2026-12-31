@@ -48,7 +48,7 @@ export function useFamilyRestoration({
       message: string,
       issues: FamilyNotice['issues'],
     ): void {
-      dispatch({ type: 'sample-fallback', data: sampleData })
+      if (sampleData) dispatch({ type: 'family-loaded', data: sampleData })
       if (sampleData) {
         publishNotice('warning', `${message} Showing the sample family.`, issues)
       } else {
@@ -94,7 +94,7 @@ export function useFamilyRestoration({
           return
         }
 
-        dispatch({ type: 'sample-fallback', data: sampleData })
+        if (sampleData) dispatch({ type: 'family-loaded', data: sampleData })
         showDefaultFamily()
       } catch (error: unknown) {
         showSampleFallback(

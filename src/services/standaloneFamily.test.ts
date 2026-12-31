@@ -9,7 +9,7 @@ import {
 const templateHtml = `<!doctype html><html><head><script id="${STANDALONE_FAMILY_ELEMENT_ID}" type="application/json"></script><script type="module">void 0</script></head><body><div id="root"></div></body></html>`
 
 describe('standalone family export', () => {
-  it('embeds family data without image assets in a standalone HTML file', async () => {
+  it('embeds family data in a standalone HTML file', async () => {
     const familyData = {
       ...sampleFamilyData,
       people: {
@@ -34,7 +34,6 @@ describe('standalone family export', () => {
     const embedded = parseEmbeddedFamily(payloadText)
 
     expect(embedded.data).toEqual(familyData)
-    expect(JSON.parse(payloadText)).not.toHaveProperty('assets')
   })
 
   it('rejects an HTML template that still depends on external resources', async () => {
@@ -66,13 +65,12 @@ describe('standalone family export', () => {
     ).toThrow('The embedded family data has an unsupported format.')
   })
 
-  it('loads legacy standalone exports and ignores their embedded image assets', () => {
+  it('loads legacy standalone exports', () => {
     const embedded = parseEmbeddedFamily(
       JSON.stringify({
         format: 'chronicler-standalone-family',
         version: 1,
         familyData: sampleFamilyData,
-        assets: [{ path: 'photos/p1.webp', content: 'legacy image data' }],
       }),
     )
 

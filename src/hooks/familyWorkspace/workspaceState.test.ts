@@ -20,19 +20,4 @@ describe('family workspace state', () => {
     expect(nextState.familyData).toBe(sampleFamilyData)
     expect(nextState.selectedPersonId).toBeNull()
   })
-
-  it('uses the sample family on fallback', () => {
-    const state = {
-      ...initialFamilyWorkspaceState,
-      selectedPersonId: 'p1',
-    }
-
-    const nextState = familyWorkspaceReducer(state, {
-      type: 'sample-fallback',
-      data: sampleFamilyData,
-    })
-
-    expect(nextState.familyData).toBe(sampleFamilyData)
-    expect(nextState.selectedPersonId).toBeNull()
-  })
 })

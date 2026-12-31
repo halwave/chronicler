@@ -27,8 +27,8 @@ export function useFamilyImport({
 
       const requestId = importRequestIdRef.current + 1
       importRequestIdRef.current = requestId
-      if (!hasFamilyData) {
-        dispatch({ type: 'sample-fallback', data: sampleData })
+      if (!hasFamilyData && sampleData) {
+        dispatch({ type: 'family-loaded', data: sampleData })
       }
       publishNotice('loading', `Reading ${file.name}...`)
 

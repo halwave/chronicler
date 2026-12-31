@@ -34,7 +34,7 @@ function escapeJsonForHtml(value: unknown): string {
       '\u2028': '\\u2028',
       '\u2029': '\\u2029',
     }
-    return escapes[character] ?? character
+    return escapes[character]
   })
 }
 
@@ -88,8 +88,7 @@ export function parseEmbeddedFamily(text: string): EmbeddedFamily {
     !isRecord(payload) ||
     payload.format !== exportFormat ||
     (payload.version !== 1 && payload.version !== exportVersion) ||
-    !('familyData' in payload) ||
-    (payload.version === 1 && !Array.isArray(payload.assets))
+    !('familyData' in payload)
   ) {
     throw new Error('The embedded family data has an unsupported format.')
   }
