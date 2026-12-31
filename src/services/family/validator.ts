@@ -49,7 +49,11 @@ function validatePeople(people: Record<string, Person>): ValidationIssue[] {
   }
 
   for (const [personId, person] of Object.entries(people)) {
-    if (person.deathDate && person.birthDate > person.deathDate) {
+    if (
+      person.birthDate &&
+      person.deathDate &&
+      person.birthDate > person.deathDate
+    ) {
       errors.push({
         path: `people.${personId}.deathDate`,
         message: 'Death date cannot be before birth date.',

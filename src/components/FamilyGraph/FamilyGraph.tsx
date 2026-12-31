@@ -117,7 +117,7 @@ export function FamilyGraph({
           nodeTypes={nodeTypes}
           onNodeClick={(_event, node) => {
             if (node.type === 'person') {
-              onSelectedPersonChange(node.data.person.id)
+              onSelectedPersonChange(node.data.personId)
             }
           }}
           onEdgesChange={onEdgesChange}

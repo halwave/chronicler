@@ -128,8 +128,8 @@ export function useFamilyWorkspace(): FamilyWorkspace {
       ? state.familyData.people[state.selectedPersonId]
       : undefined
   const selectedRelatives =
-    state.familyData && selectedPerson
-      ? getPersonRelatives(state.familyData, selectedPerson.id)
+    state.familyData && state.selectedPersonId && selectedPerson
+      ? getPersonRelatives(state.familyData, state.selectedPersonId)
       : undefined
   return {
     familyData: state.familyData,

@@ -22,6 +22,8 @@ describe('family graph model', () => {
     expect(partnerEdges).toHaveLength(8)
     expect(parentEdges).toHaveLength(6)
     expect(unionToChildEdges).toHaveLength(4)
+    expect(new Set(graph.nodes.map((node) => node.id)).size).toBe(graph.nodes.length)
+    expect(new Set(graph.edges.map((edge) => edge.id)).size).toBe(graph.edges.length)
     expect(
       unionNodes.every(
         (node) => node.selectable === false && node.focusable === false,
@@ -78,13 +80,12 @@ describe('family graph model', () => {
       ...sampleFamilyData,
       people: {
         ...sampleFamilyData.people,
-        p10: { ...sampleFamilyData.people.p1, id: 'p10' },
-        p11: { ...sampleFamilyData.people.p2, id: 'p11' },
+        p10: { ...sampleFamilyData.people.p1 },
+        p11: { ...sampleFamilyData.people.p2 },
       },
       unions: {
         ...sampleFamilyData.unions,
         u5: {
-          id: 'u5',
           partners: ['p10', 'p11'] as [string, string],
           status: 'married' as const,
           startDate: '2020-01-01',

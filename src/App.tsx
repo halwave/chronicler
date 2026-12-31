@@ -65,6 +65,7 @@ function App(): JSX.Element {
                 <PersonDetails
                   onClose={onCloseSelectedPerson}
                   onSelectPerson={onSelectedPersonChange}
+                  people={familyData.people}
                   person={selectedPerson}
                   relatives={selectedRelatives}
                 />

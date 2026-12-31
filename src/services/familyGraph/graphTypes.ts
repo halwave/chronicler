@@ -2,6 +2,7 @@ import type { Edge, Node } from '@xyflow/react'
 import type { FamilyUnion, Person } from '../family/schema.ts'
 
 export interface PersonNodeData extends Record<string, unknown> {
+  personId: string
   person: Person
 }
 

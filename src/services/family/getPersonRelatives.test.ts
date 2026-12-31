@@ -8,13 +8,10 @@ describe('get person relatives', () => {
   it('returns unique parents, partners, and children', () => {
     const relatives = getPersonRelatives(sampleFamilyData, 'p3')
 
-    expect(relatives.biologicalParents.map((person) => person.id)).toEqual([
-      'p1',
-      'p2',
-    ])
-    expect(relatives.otherParents).toEqual([])
-    expect(relatives.partners.map((person) => person.id)).toEqual(['p4', 'p5'])
-    expect(relatives.children.map((person) => person.id)).toEqual(['p6', 'p7'])
+    expect(relatives.biologicalParentIds).toEqual(['p1', 'p2'])
+    expect(relatives.otherParentIds).toEqual([])
+    expect(relatives.partnerIds).toEqual(['p4', 'p5'])
+    expect(relatives.childIds).toEqual(['p6', 'p7'])
   })
 
   it('separates biological parents from other parent relationships', () => {
@@ -36,10 +33,7 @@ describe('get person relatives', () => {
     }
     const relatives = getPersonRelatives(familyWithFosterParent, 'p6')
 
-    expect(relatives.biologicalParents.map((person) => person.id)).toEqual([
-      'p3',
-      'p4',
-    ])
-    expect(relatives.otherParents.map((person) => person.id)).toEqual(['p5', 'p9'])
+    expect(relatives.biologicalParentIds).toEqual(['p3', 'p4'])
+    expect(relatives.otherParentIds).toEqual(['p5', 'p9'])
   })
 })

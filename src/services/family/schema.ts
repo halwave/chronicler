@@ -13,22 +13,31 @@ export const familyMetaSchema = z.object({
 })
 
 export const personSchema = z.object({
-  id: idSchema,
   name: z.string().min(1),
-  birthDate: dateSchema,
+  birthDate: dateSchema.optional(),
   birthLocation: z.string().trim().min(1).optional(),
-  deathDate: dateSchema.nullable().optional(),
+  deathDate: z.preprocess(
+    (value) => (value === null ? undefined : value),
+    dateSchema.optional(),
+  ),
   bio: z.string().optional(),
   primaryOccupation: z.string().trim().min(1).optional(),
   secondaryOccupations: z.array(z.string().trim().min(1)).optional(),
 })
 
+export const personRecordSchema = personSchema.extend({
+  id: idSchema.optional(),
+})
+
 export const unionSchema = z.object({
-  id: idSchema,
   partners: z.tuple([idSchema, idSchema]),
   status: unionStatusSchema,
   startDate: dateSchema,
   endDate: dateSchema.nullable(),
+})
+
+export const unionRecordSchema = unionSchema.extend({
+  id: idSchema.optional(),
 })
 
 export const parentRelationshipSchema = z.object({

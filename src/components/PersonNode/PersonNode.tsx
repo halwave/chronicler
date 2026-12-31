@@ -5,11 +5,22 @@ import type { PersonGraphNode } from '../../services/familyGraph/graphTypes.ts'
 import { PersonAvatar } from '../PersonAvatar/PersonAvatar.tsx'
 import { GraphNodeHandles } from '../FamilyGraph/GraphNodeHandles.tsx'
 
+function getLifeYearsLabel(
+  birthDate?: string,
+  deathDate?: string,
+): string | undefined {
+  const birthYear = birthDate?.slice(0, 4)
+  const deathYear = deathDate?.slice(0, 4)
+
+  if (birthYear && deathYear) return `${birthYear}-${deathYear}`
+  if (birthYear) return `Born ${birthYear}`
+  if (deathYear) return `Died ${deathYear}`
+  return undefined
+}
+
 export function PersonNode({ data, selected }: NodeProps<PersonGraphNode>): JSX.Element {
   const { person } = data
-  const birthYear = person.birthDate.slice(0, 4)
-  const deathYear = person.deathDate?.slice(0, 4)
-  const lifeYears = deathYear ? `${birthYear}-${deathYear}` : `Born ${birthYear}`
+  const lifeYears = getLifeYearsLabel(person.birthDate, person.deathDate)
 
   return (
     <Paper
@@ -36,9 +47,11 @@ export function PersonNode({ data, selected }: NodeProps<PersonGraphNode>): JSX.
           <Text fw={600} size="sm" truncate>
             {person.name}
           </Text>
-          <Text c="dimmed" size="xs">
-            {lifeYears}
-          </Text>
+          {lifeYears && (
+            <Text c="dimmed" size="xs">
+              {lifeYears}
+            </Text>
+          )}
         </Stack>
       </Group>
     </Paper>

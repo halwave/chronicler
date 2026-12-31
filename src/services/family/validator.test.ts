@@ -13,6 +13,8 @@ describe('family validation', () => {
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.warnings).toEqual([])
+      expect(result.data.people.p1).not.toHaveProperty('id')
+      expect(result.data.unions.u1).not.toHaveProperty('id')
       expect(result.data.people.p1.primaryOccupation).toBe('Machinist')
       expect(result.data.people.p1.birthLocation).toBe('Kingston, Ontario, Canada')
       expect(result.data.people.p1.secondaryOccupations).toEqual([
@@ -47,7 +49,10 @@ describe('family validation', () => {
   it('omits a malformed person during schema validation with a warning', () => {
     const input = {
       ...sampleFamily,
-      people: { ...sampleFamily.people, p99: { id: 'p99', name: 'Incomplete' } },
+      people: {
+        ...sampleFamily.people,
+        p99: { birthDate: '2000-01-01' },
+      },
     }
 
     const result = validateFamilySchema(input)
@@ -59,13 +64,47 @@ describe('family validation', () => {
     }
   })
 
+  it('accepts a person with no recorded birth date', () => {
+    const input = {
+      ...sampleFamily,
+      people: {
+        ...sampleFamily.people,
+        p8: { ...sampleFamily.people.p8, birthDate: undefined },
+      },
+    }
+
+    const result = validateFamilyInput(input)
+
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.people.p8.birthDate).toBeUndefined()
+      expect(result.warnings).toEqual([])
+    }
+  })
+
+  it('normalizes legacy null death dates to omitted values', () => {
+    const input = {
+      ...sampleFamily,
+      people: {
+        ...sampleFamily.people,
+        p2: { ...sampleFamily.people.p2, deathDate: null },
+      },
+    }
+
+    const result = validateFamilyInput(input)
+
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.people.p2.deathDate).toBeUndefined()
+    }
+  })
+
   it('preserves arbitrary person IDs as own record keys', () => {
     const input = {
       ...sampleFamily,
       people: {
         ...sampleFamily.people,
         ['__proto__']: {
-          id: '__proto__',
           name: 'Prototype Key',
           birthDate: '2000-01-01',
         },
@@ -77,6 +116,60 @@ describe('family validation', () => {
     expect(result.success).toBe(true)
     if (result.success) {
       expect(Object.hasOwn(result.data.people, '__proto__')).toBe(true)
+      expect(result.data.people['__proto__']?.name).toBe('Prototype Key')
+    }
+  })
+
+  it('accepts matching legacy record IDs but drops them from normalized data', () => {
+    const input = {
+      ...sampleFamily,
+      people: {
+        ...sampleFamily.people,
+        p1: { ...sampleFamily.people.p1, id: 'p1' },
+      },
+      unions: {
+        ...sampleFamily.unions,
+        u1: { ...sampleFamily.unions.u1, id: 'u1' },
+      },
+    }
+
+    const result = validateFamilyInput(input)
+
+    expect(result.success).toBe(true)
+    if (result.success) {
+      expect(result.data.people.p1).not.toHaveProperty('id')
+      expect(result.data.unions.u1).not.toHaveProperty('id')
+    }
+  })
+
+  it('rejects legacy record IDs that conflict with their object keys', () => {
+    const mismatchedPerson = validateFamilySchema({
+      ...sampleFamily,
+      people: {
+        ...sampleFamily.people,
+        p1: { ...sampleFamily.people.p1, id: 'other-person' },
+      },
+    })
+    const mismatchedUnion = validateFamilySchema({
+      ...sampleFamily,
+      unions: {
+        ...sampleFamily.unions,
+        u1: { ...sampleFamily.unions.u1, id: 'other-union' },
+      },
+    })
+
+    expect(mismatchedPerson.success).toBe(false)
+    expect(mismatchedPerson.warnings).toContainEqual({
+      path: 'people.p1.id',
+      message: 'Person id must match its object key; record omitted.',
+    })
+
+    expect(mismatchedUnion.success).toBe(false)
+    if (!mismatchedUnion.success) {
+      expect(mismatchedUnion.errors).toContainEqual({
+        path: 'unions.u1.id',
+        message: 'Union id must match its object key.',
+      })
     }
   })
 
@@ -214,6 +307,24 @@ describe('family validation', () => {
     if (!overlapResult.success) {
       expect(overlapResult.errors.some((error) => error.message.includes('overlaps'))).toBe(true)
     }
+  })
+
+  it('accepts a death date when the birth date is unknown', () => {
+    const input = {
+      ...sampleFamily,
+      people: {
+        ...sampleFamily.people,
+        p1: {
+          ...sampleFamily.people.p1,
+          birthDate: undefined,
+          deathDate: '2018-08-29',
+        },
+      },
+    }
+
+    const result = validateFamilyInput(input)
+
+    expect(result.success).toBe(true)
   })
 
   it('rejects unknown union statuses during schema validation', () => {

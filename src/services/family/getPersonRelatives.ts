@@ -1,17 +1,10 @@
-import type { FamilyData, Person } from './schema.ts'
+import type { FamilyData } from './schema.ts'
 
 export interface PersonRelatives {
-  biologicalParents: Person[]
-  otherParents: Person[]
-  partners: Person[]
-  children: Person[]
-}
-
-function peopleForIds(
-  ids: Set<string>,
-  people: Record<string, Person>,
-): Person[] {
-  return [...ids].map((id) => people[id])
+  biologicalParentIds: string[]
+  otherParentIds: string[]
+  partnerIds: string[]
+  childIds: string[]
 }
 
 export function getPersonRelatives(
@@ -44,9 +37,9 @@ export function getPersonRelatives(
   }
 
   return {
-    biologicalParents: peopleForIds(biologicalParentIds, data.people),
-    otherParents: peopleForIds(otherParentIds, data.people),
-    partners: peopleForIds(partnerIds, data.people),
-    children: peopleForIds(childIds, data.people),
+    biologicalParentIds: [...biologicalParentIds],
+    otherParentIds: [...otherParentIds],
+    partnerIds: [...partnerIds],
+    childIds: [...childIds],
   }
 }

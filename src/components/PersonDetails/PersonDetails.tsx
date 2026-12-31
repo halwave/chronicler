@@ -16,6 +16,7 @@ import { PersonRelativeGroup } from './PersonRelativeGroup.tsx'
 interface PersonDetailsProps {
   onClose: () => void
   onSelectPerson: (personId: string) => void
+  people: Record<string, Person>
   person: Person
   relatives: PersonRelatives
 }
@@ -23,27 +24,28 @@ interface PersonDetailsProps {
 export function PersonDetails({
   onClose,
   onSelectPerson,
+  people,
   person,
   relatives,
 }: PersonDetailsProps): JSX.Element {
   const relativeGroups = [
     {
       label: 'Biological parents',
-      people: relatives.biologicalParents,
+      personIds: relatives.biologicalParentIds,
     },
     {
       label: 'Non-biological parents',
-      people: relatives.otherParents,
+      personIds: relatives.otherParentIds,
     },
     {
       label: 'Partners',
-      people: relatives.partners,
+      personIds: relatives.partnerIds,
     },
     {
       label: 'Children',
-      people: relatives.children,
+      personIds: relatives.childIds,
     },
-  ].filter(({ people }) => people.length > 0)
+  ].filter(({ personIds }) => personIds.length > 0)
   const occupationDetails = [
     { label: 'Primary', value: person.primaryOccupation },
     { label: 'Also', value: person.secondaryOccupations?.join(', ') },
@@ -69,7 +71,9 @@ export function PersonDetails({
           <PersonAvatar name={person.name} size="large" />
           <Stack gap={4}>
             <Title order={2}>{person.name}</Title>
-            <Text c="dimmed">Born {person.birthDate}</Text>
+            {person.birthDate && (
+              <Text c="dimmed">Born {person.birthDate}</Text>
+            )}
             {person.birthLocation && (
               <Text c="dimmed">Born in {person.birthLocation}</Text>
             )}
@@ -94,12 +98,13 @@ export function PersonDetails({
           </PersonDetailSection>
         )}
         {hasPersonalDetails && relativeGroups.length > 0 && <Divider />}
-        {relativeGroups.map(({ label, people }) => (
+        {relativeGroups.map(({ label, personIds }) => (
           <PersonRelativeGroup
             key={label}
             label={label}
             onSelectPerson={onSelectPerson}
             people={people}
+            personIds={personIds}
           />
         ))}
       </Stack>

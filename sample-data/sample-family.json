@@ -4,7 +4,6 @@
   },
   "people": {
     "p1": {
-      "id": "p1",
       "name": "Arthur Vance",
       "birthDate": "1945-03-12",
       "birthLocation": "Kingston, Ontario, Canada",
@@ -14,101 +13,81 @@
       "secondaryOccupations": ["Garden center owner"]
     },
     "p2": {
-      "id": "p2",
       "name": "Beatrice Vance",
       "birthDate": "1948-11-04",
       "birthLocation": "Kingston, Ontario, Canada",
-      "deathDate": null,
       "bio": "Enjoys mentoring young readers.",
       "primaryOccupation": "Elementary school teacher",
       "secondaryOccupations": ["Tutor"]
     },
     "p3": {
-      "id": "p3",
       "name": "Daniel Vance",
       "birthDate": "1972-04-18",
       "birthLocation": "Ottawa, Ontario, Canada",
-      "deathDate": null,
       "bio": "Keeps a detailed local history archive.",
       "primaryOccupation": "Archivist",
       "secondaryOccupations": ["Woodworker"]
     },
     "p4": {
-      "id": "p4",
       "name": "Elena Rostova",
       "birthDate": "1974-09-21",
       "birthLocation": "Moscow, Russia",
-      "deathDate": null,
       "bio": "Loves hiking.",
       "primaryOccupation": "Civil engineer"
     },
     "p5": {
-      "id": "p5",
       "name": "Maya Lin",
       "birthDate": "1978-01-30",
       "birthLocation": "Vancouver, British Columbia, Canada",
-      "deathDate": null,
       "bio": "Loves documenting local flora.",
       "primaryOccupation": "Botanist",
       "secondaryOccupations": ["Photographer"]
     },
     "p6": {
-      "id": "p6",
       "name": "Chloe Vance",
       "birthDate": "1998-05-09",
       "birthLocation": "Toronto, Ontario, Canada",
-      "deathDate": null,
       "bio": "Lives in Toronto.",
       "primaryOccupation": "Graphic designer",
       "secondaryOccupations": ["Illustrator"]
     },
     "p7": {
-      "id": "p7",
       "name": "Noah Vance",
       "birthDate": "2008-10-14",
-      "deathDate": null,
       "bio": "High school student and robotics club lead."
     },
     "p8": {
-      "id": "p8",
       "name": "Sofia O'Connor",
-      "birthDate": "2010-02-27",
-      "deathDate": null,
+      "birthLocation": "Toronto, Ontario, Canada",
       "bio": "Competitive swimmer."
     },
     "p9": {
-      "id": "p9",
       "name": "Liam O'Connor",
       "birthDate": "1971-06-15",
-      "deathDate": null,
       "bio": "Guitar player.",
       "primaryOccupation": "Chef"
     }
   },
   "unions": {
     "u1": {
-      "id": "u1",
       "partners": ["p1", "p2"],
       "status": "widowed",
       "startDate": "1968-06-15",
       "endDate": "2018-08-29"
     },
     "u2": {
-      "id": "u2",
       "partners": ["p3", "p4"],
       "status": "divorced",
       "startDate": "1995-06-10",
       "endDate": "2004-11-02"
     },
     "u3": {
-      "id": "u3",
       "partners": ["p3", "p5"],
       "status": "married",
       "startDate": "2006-09-23",
       "endDate": null
     },
     "u4": {
-      "id": "u4",
       "partners": ["p4", "p9"],
       "status": "married",
       "startDate": "2008-05-17",

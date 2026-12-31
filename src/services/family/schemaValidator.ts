@@ -1,8 +1,8 @@
 import {
   familyEnvelopeSchema,
   parentGroupSchema,
-  personSchema,
-  unionSchema,
+  personRecordSchema,
+  unionRecordSchema,
   type ParentGroup,
   type FamilyUnion,
   type Person,
@@ -41,39 +41,41 @@ export function validateFamilySchema(input: unknown): FamilyValidationResult {
 
   const peopleEntries: [string, Person][] = []
   for (const [key, value] of Object.entries(rawPeople)) {
-    const result = personSchema.safeParse(value)
+    const result = personRecordSchema.safeParse(value)
     if (!result.success) {
       warnings.push(...issuesAtPath(result.error.issues, `people.${key}`))
       continue
     }
 
-    if (result.data.id !== key) {
+    const { id: legacyId, ...person } = result.data
+    if (legacyId !== undefined && legacyId !== key) {
       warnings.push({
         path: `people.${key}.id`,
         message: 'Person id must match its object key; record omitted.',
       })
       continue
     }
-    peopleEntries.push([key, result.data])
+    peopleEntries.push([key, person])
   }
   const people: Record<string, Person> = Object.fromEntries(peopleEntries)
 
   const unionEntries: [string, FamilyUnion][] = []
   for (const [key, value] of Object.entries(rawUnions)) {
-    const result = unionSchema.safeParse(value)
+    const result = unionRecordSchema.safeParse(value)
     if (!result.success) {
       errors.push(...issuesAtPath(result.error.issues, `unions.${key}`))
       continue
     }
 
-    if (result.data.id !== key) {
+    const { id: legacyId, ...union } = result.data
+    if (legacyId !== undefined && legacyId !== key) {
       errors.push({
         path: `unions.${key}.id`,
         message: 'Union id must match its object key.',
       })
       continue
     }
-    unionEntries.push([key, result.data])
+    unionEntries.push([key, union])
   }
   const unions: Record<string, FamilyUnion> = Object.fromEntries(unionEntries)
 
