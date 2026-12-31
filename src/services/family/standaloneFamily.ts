@@ -1,4 +1,4 @@
-import type { FamilyData } from '../family/schema.ts'
+import type { FamilyData } from './schema.ts'
 
 export const STANDALONE_FAMILY_ELEMENT_ID = 'chronicler-export-data'
 

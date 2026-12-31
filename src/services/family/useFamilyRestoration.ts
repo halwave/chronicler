@@ -2,12 +2,13 @@ import { useEffect, useRef } from 'react'
 import {
   getEmbeddedFamilyText,
   parseEmbeddedFamily,
-} from '../../services/standaloneFamily.ts'
-import { toValidationIssue } from '../../services/errorService.ts'
-import type { FamilyNotice, PublishFamilyNotice } from '../../types/familyNotice.ts'
+} from './standaloneFamily.ts'
+import { toValidationIssue } from '../errorService.ts'
+import type { FamilyNotice, PublishFamilyNotice } from './familyNotice.ts'
 import type { FamilyWorkspaceAction } from './workspaceState.ts'
-import { describeFamily, sampleResult } from './workspaceUtils.ts'
-import { validateFamilyInput } from '../../data/loader.ts'
+import { describeFamily } from './workspaceUtils.ts'
+import { sampleFamilyResult } from './sampleFamily.ts'
+import { validateFamilyInput } from './loader.ts'
 
 interface UseFamilyRestorationOptions {
   dispatch: (action: FamilyWorkspaceAction) => void
@@ -25,20 +26,20 @@ export function useFamilyRestoration({
     initialized.current = true
 
     function showDefaultFamily(): void {
-      if (!sampleResult.success) {
+      if (!sampleFamilyResult.success) {
         publishNotice(
           'error',
           'Sample data validation failed.',
-          sampleResult.errors,
+          sampleFamilyResult.errors,
         )
         return
       }
 
-      dispatch({ type: 'family-loaded', data: sampleResult.data })
+      dispatch({ type: 'family-loaded', data: sampleFamilyResult.data })
       publishNotice(
-        sampleResult.warnings.length > 0 ? 'warning' : 'success',
-        `${describeFamily(sampleResult.data)} loaded.`,
-        sampleResult.warnings,
+        sampleFamilyResult.warnings.length > 0 ? 'warning' : 'success',
+        `${describeFamily(sampleFamilyResult.data)} loaded.`,
+        sampleFamilyResult.warnings,
       )
     }
 
@@ -46,16 +47,16 @@ export function useFamilyRestoration({
       message: string,
       issues: FamilyNotice['issues'],
     ): void {
-      if (!sampleResult.success) {
+      if (!sampleFamilyResult.success) {
         publishNotice(
           'error',
           `${message} Sample data could not be loaded.`,
-          [...issues, ...sampleResult.errors],
+          [...issues, ...sampleFamilyResult.errors],
         )
         return
       }
 
-      dispatch({ type: 'family-loaded', data: sampleResult.data })
+      dispatch({ type: 'family-loaded', data: sampleFamilyResult.data })
       publishNotice('warning', `${message} Showing the sample family.`, issues)
     }
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import sampleFamily from '../../sample-data/sample-family.json'
+import sampleFamily from '../../../sample-data/sample-family.json'
 import { readFamilyFile } from './readFamilyFile.ts'
 
 describe('read family JSON file', () => {

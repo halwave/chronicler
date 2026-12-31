@@ -3,7 +3,7 @@ import { Handle, Position } from '@xyflow/react'
 import {
   PERSON_PARTNER_SOURCE_HANDLE_ID,
   PERSON_PARTNER_TARGET_HANDLE_ID,
-} from '../../constants/graph.ts'
+} from '../../services/familyGraph/constants.ts'
 
 const handleStyle = {
   border: 0,

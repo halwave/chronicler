@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { sampleFamilyData } from '../test/sampleFamily.ts'
+import { getSampleFamilyData } from './sampleFamily.ts'
+
+const sampleFamilyData = getSampleFamilyData()
 import {
   createStandaloneFamilyHtml,
   parseEmbeddedFamily,

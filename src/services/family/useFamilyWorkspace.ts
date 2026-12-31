@@ -1,22 +1,22 @@
 import { useCallback, useReducer, useRef } from 'react'
-import type { FamilyData, Person } from '../family/schema.ts'
-import type { PersonRelatives } from '../functions/getPersonRelatives.ts'
-import { getPersonRelatives } from '../functions/getPersonRelatives.ts'
-import type { FamilyNotice, PublishFamilyNotice } from '../types/familyNotice.ts'
-import { toValidationIssue } from '../services/errorService.ts'
-import { readFamilyFile } from '../services/readFamilyFile.ts'
+import type { FamilyData, Person } from './schema.ts'
+import type { PersonRelatives } from './getPersonRelatives.ts'
+import { getPersonRelatives } from './getPersonRelatives.ts'
+import type { FamilyNotice, PublishFamilyNotice } from './familyNotice.ts'
+import { toValidationIssue } from '../errorService.ts'
+import { readFamilyFile } from './readFamilyFile.ts'
 import {
   createStandaloneFamilyHtml,
   downloadStandaloneFamily,
   loadDevelopmentStandaloneTemplate,
-} from '../services/standaloneFamily.ts'
-import { useFamilyRestoration } from './familyWorkspace/useFamilyRestoration.ts'
+} from './standaloneFamily.ts'
+import { useFamilyRestoration } from './useFamilyRestoration.ts'
 import {
   familyWorkspaceReducer,
   isStandaloneViewer,
   initialFamilyWorkspaceState,
-} from './familyWorkspace/workspaceState.ts'
-import { describeFamily, sampleData } from './familyWorkspace/workspaceUtils.ts'
+} from './workspaceState.ts'
+import { describeFamily, sampleData } from './workspaceUtils.ts'
 
 export interface FamilyWorkspace {
   familyData: FamilyData | undefined

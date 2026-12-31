@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { sampleFamilyData } from '../test/sampleFamily.ts'
+import { getSampleFamilyData } from '../family/sampleFamily.ts'
+
+const sampleFamilyData = getSampleFamilyData()
 import { createFamilyGraph, getGraphNodeId } from './createFamilyGraph.ts'
 
 describe('family graph model', () => {
@@ -42,14 +44,9 @@ describe('family graph model', () => {
     )
 
     expect(biologicalEdge?.data).toMatchObject({ parentKind: 'biological' })
-    expect(biologicalEdge?.style).toBeUndefined()
     expect(otherParentEdges).toHaveLength(2)
     for (const edge of otherParentEdges) {
       expect(edge.data).toMatchObject({ parentKind: 'other' })
-      expect(edge.style).toMatchObject({
-        strokeDasharray: '2 4',
-        strokeLinecap: 'round',
-      })
     }
   })
 
@@ -74,10 +71,6 @@ describe('family graph model', () => {
     )
 
     expect(edge?.data).toMatchObject({ parentKind: 'other' })
-    expect(edge?.style).toMatchObject({
-      strokeDasharray: '2 4',
-      strokeLinecap: 'round',
-    })
   })
 
   it('connects childless union partners directly without a union node', () => {

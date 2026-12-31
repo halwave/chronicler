@@ -1,9 +1,9 @@
-import { validateFamilySchema } from '../family/schemaValidator.ts'
-import { validateFamilyData } from '../family/validator.ts'
-import type { FamilyValidationResult } from '../family/validationTypes.ts'
-import { getErrorMessage } from '../services/errorService.ts'
+import { validateFamilySchema } from './schemaValidator.ts'
+import { validateFamilyData } from './validator.ts'
+import type { FamilyValidationResult } from './validationTypes.ts'
+import { getErrorMessage } from '../errorService.ts'
 
-export type { FamilyValidationResult } from '../family/validationTypes.ts'
+export type { FamilyValidationResult } from './validationTypes.ts'
 
 export function validateFamilyInput(input: unknown): FamilyValidationResult {
   const schemaResult = validateFamilySchema(input)

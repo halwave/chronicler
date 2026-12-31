@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import sampleFamily from '../../sample-data/sample-family.json'
+import sampleFamily from '../../../sample-data/sample-family.json'
 import {
   parseFamilyJson,
   validateFamilyInput,
-} from '../data/loader.ts'
+} from './loader.ts'
 import { validateFamilySchema } from './schemaValidator.ts'
 
 describe('family validation', () => {

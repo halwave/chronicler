@@ -4,18 +4,18 @@ import {
   PERSON_PARTNER_SOURCE_HANDLE_ID,
   PERSON_PARTNER_TARGET_HANDLE_ID,
   UNION_NODE_SIZE,
-} from '../constants/graph.ts'
+} from './constants.ts'
 import type { FamilyData } from '../family/schema.ts'
 import {
   createFamilyGraph,
   getGraphNodeId,
   getUnionIdsWithChildren,
-} from '../functions/createFamilyGraph.ts'
+} from './createFamilyGraph.ts'
 import type {
   FamilyGraph,
   FamilyGraphEdge,
   FamilyGraphNode,
-} from '../types/graph.ts'
+} from './graphTypes.ts'
 
 const elk = new ELK({ workerFactory: () => new ElkWorker() })
 

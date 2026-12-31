@@ -7,8 +7,8 @@ import {
   Text,
   Title,
 } from '@mantine/core'
-import type { Person } from '../../family/schema.ts'
-import type { PersonRelatives } from '../../functions/getPersonRelatives.ts'
+import type { Person } from '../../services/family/schema.ts'
+import type { PersonRelatives } from '../../services/family/getPersonRelatives.ts'
 import { PersonAvatar } from '../PersonAvatar/PersonAvatar.tsx'
 import { PersonDetailSection } from './PersonDetailSection.tsx'
 import { PersonRelativeGroup } from './PersonRelativeGroup.tsx'

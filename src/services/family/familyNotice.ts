@@ -1,4 +1,4 @@
-import type { ValidationIssue } from '../family/validationTypes.ts'
+import type { ValidationIssue } from './validationTypes.ts'
 
 export interface FamilyNotice {
   id: number

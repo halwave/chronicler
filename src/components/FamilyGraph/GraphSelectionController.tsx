@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useReactFlow } from '@xyflow/react'
-import { getGraphNodeId } from '../../functions/createFamilyGraph.ts'
-import type { FamilyGraphEdge, FamilyGraphNode } from '../../types/graph.ts'
+import { getGraphNodeId } from '../../services/familyGraph/createFamilyGraph.ts'
+import type { FamilyGraphEdge, FamilyGraphNode } from '../../services/familyGraph/graphTypes.ts'
 
 interface GraphSelectionControllerProps {
   selectedPersonId: string | null

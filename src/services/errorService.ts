@@ -1,4 +1,4 @@
-import type { ValidationIssue } from '../family/validationTypes.ts'
+import type { ValidationIssue } from './family/validationTypes.ts'
 
 export function getErrorMessage(error: unknown, fallbackMessage: string): string {
   if (error instanceof Error && error.message.trim()) return error.message

@@ -1,4 +1,4 @@
-import type { FamilyData, Person } from '../family/schema.ts'
+import type { FamilyData, Person } from './schema.ts'
 
 export interface PersonRelatives {
   biologicalParents: Person[]

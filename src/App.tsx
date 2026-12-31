@@ -4,7 +4,7 @@ import { FamilyGraph } from './components/FamilyGraph/FamilyGraph.tsx'
 import { FamilyNotifications } from './components/FamilyNotifications/FamilyNotifications.tsx'
 import { LocalDataControls } from './components/LocalDataControls/LocalDataControls.tsx'
 import { PersonDetails } from './components/PersonDetails/PersonDetails.tsx'
-import { useFamilyWorkspace } from './hooks/useFamilyWorkspace.ts'
+import { useFamilyWorkspace } from './services/family/useFamilyWorkspace.ts'
 import './App.css'
 
 function App(): JSX.Element {

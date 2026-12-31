@@ -1,6 +1,6 @@
 import type { JSX } from 'react'
 import { Button, List } from '@mantine/core'
-import type { Person } from '../../family/schema.ts'
+import type { Person } from '../../services/family/schema.ts'
 import { PersonDetailSection } from './PersonDetailSection.tsx'
 
 interface PersonRelativeGroupProps {

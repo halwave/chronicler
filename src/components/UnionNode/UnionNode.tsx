@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import { type NodeProps } from '@xyflow/react'
 import { Paper } from '@mantine/core'
-import type { UnionGraphNode } from '../../types/graph.ts'
+import type { UnionGraphNode } from '../../services/familyGraph/graphTypes.ts'
 import { GraphNodeHandles } from '../FamilyGraph/GraphNodeHandles.tsx'
 
 export function UnionNode({ data }: NodeProps<UnionGraphNode>): JSX.Element {

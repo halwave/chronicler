@@ -1,7 +1,7 @@
 import type { JSX } from 'react'
 import { type NodeProps } from '@xyflow/react'
 import { Group, Paper, Stack, Text } from '@mantine/core'
-import type { PersonGraphNode } from '../../types/graph.ts'
+import type { PersonGraphNode } from '../../services/familyGraph/graphTypes.ts'
 import { PersonAvatar } from '../PersonAvatar/PersonAvatar.tsx'
 import { GraphNodeHandles } from '../FamilyGraph/GraphNodeHandles.tsx'
 

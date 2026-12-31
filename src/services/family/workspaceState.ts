@@ -1,6 +1,6 @@
-import type { FamilyData } from '../../family/schema.ts'
-import type { FamilyNotice } from '../../types/familyNotice.ts'
-import { getEmbeddedFamilyText } from '../../services/standaloneFamily.ts'
+import type { FamilyData } from './schema.ts'
+import type { FamilyNotice } from './familyNotice.ts'
+import { getEmbeddedFamilyText } from './standaloneFamily.ts'
 
 export const isStandaloneViewer = Boolean(getEmbeddedFamilyText())
 

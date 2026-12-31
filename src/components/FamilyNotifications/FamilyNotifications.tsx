@@ -1,7 +1,7 @@
 import { useEffect, useRef, type JSX } from 'react'
 import { List, Stack, Text } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import type { FamilyNotice } from '../../types/familyNotice.ts'
+import type { FamilyNotice } from '../../services/family/familyNotice.ts'
 
 const noticePresentation = {
   error: { autoClose: 8000, color: 'red', title: 'Could not load family data' },

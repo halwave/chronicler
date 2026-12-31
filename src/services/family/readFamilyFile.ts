@@ -1,5 +1,5 @@
-import { parseFamilyJson, type FamilyValidationResult } from '../data/loader.ts'
-import { toValidationIssue } from './errorService.ts'
+import { parseFamilyJson, type FamilyValidationResult } from './loader.ts'
+import { toValidationIssue } from '../errorService.ts'
 
 function fileReadFailure(
   file: File,

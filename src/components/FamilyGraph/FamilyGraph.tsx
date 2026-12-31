@@ -10,12 +10,12 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { Box, Center, Group, Paper, Stack, Text } from '@mantine/core'
-import type { FamilyData } from '../../family/schema.ts'
-import { layoutFamilyGraph } from '../../services/layoutFamilyGraph.ts'
+import type { FamilyData } from '../../services/family/schema.ts'
+import { layoutFamilyGraph } from '../../services/familyGraph/layoutFamilyGraph.ts'
 import type {
   FamilyGraphEdge,
   FamilyGraphNode,
-} from '../../types/graph.ts'
+} from '../../services/familyGraph/graphTypes.ts'
 import { getErrorMessage } from '../../services/errorService.ts'
 import { GraphSelectionController } from './GraphSelectionController.tsx'
 import { PersonNode } from '../PersonNode/PersonNode.tsx'

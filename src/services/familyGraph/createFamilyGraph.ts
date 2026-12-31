@@ -3,13 +3,13 @@ import {
   PERSON_NODE_HEIGHT,
   PERSON_NODE_WIDTH,
   UNION_NODE_SIZE,
-} from '../constants/graph.ts'
+} from './constants.ts'
 import type {
   FamilyGraph,
   FamilyGraphEdge,
   FamilyGraphNode,
   GraphParentKind,
-} from '../types/graph.ts'
+} from './graphTypes.ts'
 
 interface UnionChildEdge {
   unionId: string
