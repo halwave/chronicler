@@ -14,7 +14,6 @@ import type { PersonRelatives } from '../../functions/getPersonRelatives.ts'
 import { PersonAvatar } from '../PersonAvatar/PersonAvatar.tsx'
 
 interface PersonDetailsProps {
-  avatarUrl: string | undefined
   onClose: () => void
   onSelectPerson: (personId: string) => void
   person: Person
@@ -22,7 +21,6 @@ interface PersonDetailsProps {
 }
 
 export function PersonDetails({
-  avatarUrl,
   onClose,
   onSelectPerson,
   person,
@@ -65,7 +63,7 @@ export function PersonDetails({
     >
       <Stack gap="lg">
         <Group align="center" gap="md">
-          <PersonAvatar name={person.name} size="large" url={avatarUrl} />
+          <PersonAvatar name={person.name} size="large" />
           <Stack gap={4}>
             <Title order={2}>{person.name}</Title>
             <Text c="dimmed">Born {person.birthDate}</Text>

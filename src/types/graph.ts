@@ -3,7 +3,6 @@ import type { FamilyUnion, Person } from '../family/schema.ts'
 
 export interface PersonNodeData extends Record<string, unknown> {
   person: Person
-  avatarUrl: string | undefined
 }
 
 export interface UnionNodeData extends Record<string, unknown> {

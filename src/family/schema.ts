@@ -20,7 +20,6 @@ export const personSchema = z.object({
   birthDate: dateSchema,
   birthLocation: z.string().trim().min(1).optional(),
   deathDate: dateSchema.nullable().optional(),
-  avatar: z.string().optional(),
   bio: z.string().optional(),
   primaryOccupation: z.string().trim().min(1).optional(),
   secondaryOccupations: z.array(z.string().trim().min(1)).optional(),

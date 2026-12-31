@@ -64,7 +64,6 @@ function createParentEdge(
 
 export function createFamilyGraph(
   data: FamilyData,
-  avatarUrls: ReadonlyMap<string, string> = new Map(),
 ): FamilyGraph {
   const nodes: FamilyGraphNode[] = []
   const edges: FamilyGraphEdge[] = []
@@ -77,10 +76,7 @@ export function createFamilyGraph(
       position: { x: 0, y: 0 },
       width: PERSON_NODE_WIDTH,
       height: PERSON_NODE_HEIGHT,
-      data: {
-        person,
-        avatarUrl: person.avatar ? avatarUrls.get(person.avatar) : undefined,
-      },
+      data: { person },
     })
   }
 

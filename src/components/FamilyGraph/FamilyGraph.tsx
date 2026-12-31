@@ -34,14 +34,12 @@ type GraphState =
 
 interface FamilyGraphProps {
   data: FamilyData
-  avatarUrls: ReadonlyMap<string, string>
   fullPage?: boolean
   selectedPersonId: string | null
   onSelectedPersonChange: (personId: string | null) => void
 }
 
 export function FamilyGraph({
-  avatarUrls,
   data,
   fullPage = false,
   onSelectedPersonChange,
@@ -54,7 +52,7 @@ export function FamilyGraph({
   useEffect(() => {
     let active = true
 
-    void layoutFamilyGraph(data, avatarUrls)
+    void layoutFamilyGraph(data)
       .then((graph) => {
         if (!active) return
         setNodes(graph.nodes)
@@ -73,7 +71,7 @@ export function FamilyGraph({
     return () => {
       active = false
     }
-  }, [avatarUrls, data, setEdges, setNodes])
+  }, [data, setEdges, setNodes])
 
   return (
     <Paper

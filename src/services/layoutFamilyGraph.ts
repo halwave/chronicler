@@ -167,9 +167,8 @@ function orientDirectPartnerEdges(
 
 export async function layoutFamilyGraph(
   data: FamilyData,
-  avatarUrls: ReadonlyMap<string, string>,
 ): Promise<FamilyGraph> {
-  const graph = createFamilyGraph(data, avatarUrls)
+  const graph = createFamilyGraph(data)
   const unionsWithChildren = getUnionIdsWithChildren(data)
   const layout = await elk.layout(
     createElkLayoutInput(graph, data, unionsWithChildren),

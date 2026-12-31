@@ -9,7 +9,7 @@ import {
 const templateHtml = `<!doctype html><html><head><script id="${STANDALONE_FAMILY_ELEMENT_ID}" type="application/json"></script><script type="module">void 0</script></head><body><div id="root"></div></body></html>`
 
 describe('standalone family export', () => {
-  it('embeds family data and matched image blobs in a standalone HTML file', async () => {
+  it('embeds family data without image assets in a standalone HTML file', async () => {
     const familyData = {
       ...sampleFamilyData,
       people: {
@@ -20,13 +20,9 @@ describe('standalone family export', () => {
         },
       },
     }
-    const image = new Blob([new Uint8Array([0, 1, 2, 255])], {
-      type: 'image/webp',
-    })
     const html = await createStandaloneFamilyHtml(
       templateHtml,
       familyData,
-      new Map([['photos/p1.webp', image]]),
     )
     const payloadText = html.match(
       /<script id="chronicler-export-data" type="application\/json">([\s\S]*?)<\/script>/,
@@ -36,17 +32,9 @@ describe('standalone family export', () => {
     expect(html).not.toContain('</script><script>run()')
 
     const embedded = parseEmbeddedFamily(payloadText)
-    const embeddedImage = embedded.avatarBlobs.get('photos/p1.webp')
-    if (!embeddedImage) throw new Error('The exported image was not embedded.')
 
     expect(embedded.data).toEqual(familyData)
-    expect(embeddedImage.type).toBe('image/webp')
-    expect([...new Uint8Array(await embeddedImage.arrayBuffer())]).toEqual([
-      0,
-      1,
-      2,
-      255,
-    ])
+    expect(JSON.parse(payloadText)).not.toHaveProperty('assets')
   })
 
   it('rejects an HTML template that still depends on external resources', async () => {
@@ -54,7 +42,6 @@ describe('standalone family export', () => {
       createStandaloneFamilyHtml(
         '<html><script src="/src/main.tsx"></script></html>',
         sampleFamilyData,
-        new Map(),
       ),
     ).rejects.toThrow('Build the standalone viewer before exporting a family.')
   })
@@ -63,7 +50,7 @@ describe('standalone family export', () => {
     const template = `${templateHtml}<script>const markup = '<link rel="stylesheet" href="%s">'</script>`
 
     await expect(
-      createStandaloneFamilyHtml(template, sampleFamilyData, new Map()),
+      createStandaloneFamilyHtml(template, sampleFamilyData),
     ).resolves.toContain('chronicler-standalone-family')
   })
 
@@ -72,11 +59,23 @@ describe('standalone family export', () => {
       parseEmbeddedFamily(
         JSON.stringify({
           format: 'chronicler-standalone-family',
-          version: 2,
+          version: 3,
           familyData: sampleFamilyData,
-          assets: [],
         }),
       ),
     ).toThrow('The embedded family data has an unsupported format.')
+  })
+
+  it('loads legacy standalone exports and ignores their embedded image assets', () => {
+    const embedded = parseEmbeddedFamily(
+      JSON.stringify({
+        format: 'chronicler-standalone-family',
+        version: 1,
+        familyData: sampleFamilyData,
+        assets: [{ path: 'photos/p1.webp', content: 'legacy image data' }],
+      }),
+    )
+
+    expect(embedded.data).toEqual(sampleFamilyData)
   })
 })

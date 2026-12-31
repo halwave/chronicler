@@ -31,7 +31,7 @@ export function PersonNode({ data, selected }: NodeProps<PersonGraphNode>): JSX.
     >
       <GraphNodeHandles includePartnerHandles />
       <Group align="center" gap="sm" wrap="nowrap">
-        <PersonAvatar name={person.name} size="small" url={data.avatarUrl} />
+        <PersonAvatar name={person.name} size="small" />
         <Stack gap={4} style={{ flex: 1, minWidth: 0 }}>
           <Text fw={600} size="sm" truncate>
             {person.name}

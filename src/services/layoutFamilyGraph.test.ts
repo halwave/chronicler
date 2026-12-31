@@ -23,7 +23,7 @@ vi.mock('elkjs/lib/elk-api.js', () => ({
 
 describe('family graph layout', () => {
   it('centers each union node between its partners', async () => {
-    const graph = await layoutFamilyGraph(sampleFamilyData, new Map())
+    const graph = await layoutFamilyGraph(sampleFamilyData)
     const nodesById = new Map(graph.nodes.map((node) => [node.id, node]))
 
     for (const [unionId, union] of Object.entries(sampleFamilyData.unions)) {
@@ -79,7 +79,7 @@ describe('family graph layout', () => {
         },
       },
     }
-    const graph = await layoutFamilyGraph(data, new Map())
+    const graph = await layoutFamilyGraph(data)
     const partnerEdge = graph.edges.find(
       (edge) =>
         edge.data?.relationship === 'union-partner' && edge.id.includes('u5'),

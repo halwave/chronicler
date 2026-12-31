@@ -9,7 +9,6 @@
       "birthDate": "1945-03-12",
       "birthLocation": "Kingston, Ontario, Canada",
       "deathDate": "2018-08-29",
-      "avatar": "photos/p1.webp",
       "bio": "Retired and avid gardener.",
       "primaryOccupation": "Machinist",
       "secondaryOccupations": ["Garden center owner"]
@@ -30,7 +29,6 @@
       "birthDate": "1972-04-18",
       "birthLocation": "Ottawa, Ontario, Canada",
       "deathDate": null,
-      "avatar": "photos/p3.webp",
       "bio": "Keeps a detailed local history archive.",
       "primaryOccupation": "Archivist",
       "secondaryOccupations": ["Woodworker"]
@@ -41,7 +39,6 @@
       "birthDate": "1974-09-21",
       "birthLocation": "Moscow, Russia",
       "deathDate": null,
-      "avatar": "photos/p4.webp",
       "bio": "Loves hiking.",
       "primaryOccupation": "Civil engineer"
     },
@@ -51,7 +48,6 @@
       "birthDate": "1978-01-30",
       "birthLocation": "Vancouver, British Columbia, Canada",
       "deathDate": null,
-      "avatar": "photos/p5.webp",
       "bio": "Loves documenting local flora.",
       "primaryOccupation": "Botanist",
       "secondaryOccupations": ["Photographer"]
@@ -62,7 +58,6 @@
       "birthDate": "1998-05-09",
       "birthLocation": "Toronto, Ontario, Canada",
       "deathDate": null,
-      "avatar": "photos/p6.webp",
       "bio": "Lives in Toronto.",
       "primaryOccupation": "Graphic designer",
       "secondaryOccupations": ["Illustrator"]
@@ -72,7 +67,6 @@
       "name": "Noah Vance",
       "birthDate": "2008-10-14",
       "deathDate": null,
-      "avatar": "photos/p7.webp",
       "bio": "High school student and robotics club lead."
     },
     "p8": {
@@ -87,7 +81,6 @@
       "name": "Liam O'Connor",
       "birthDate": "1971-06-15",
       "deathDate": null,
-      "avatar": "photos/p9.webp",
       "bio": "Guitar player.",
       "primaryOccupation": "Chef"
     }

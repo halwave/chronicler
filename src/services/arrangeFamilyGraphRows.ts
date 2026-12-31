@@ -9,10 +9,11 @@ interface RowRelation {
   distance: number
 }
 
-interface OutsidePartnerRule {
+interface OutsidePartnerGroup {
   siblingIds: string[]
-  outsiderId: string
-  side: -1 | 1
+  siblingIdSet: ReadonlySet<string>
+  originalCenter: number
+  rules: { outsiderId: string; side: -1 | 1 }[]
 }
 
 function orientationEndingAt(ids: string[], id: string): string[] | undefined {
@@ -28,37 +29,26 @@ function orientationStartingAt(ids: string[], id: string): string[] | undefined 
 }
 
 function getOutsideSide(
-  siblingIds: string[],
+  siblingCenter: number,
   outsiderId: string,
   originalIndex: ReadonlyMap<string, number>,
 ): -1 | 1 {
-  const siblingCenter =
-    siblingIds.reduce(
-      (center, id) => center + (originalIndex.get(id) ?? 0),
-      0,
-    ) / siblingIds.length
   return (originalIndex.get(outsiderId) ?? 0) < siblingCenter ? -1 : 1
 }
 
 function getOrderScore(
   ids: string[],
   originalIndex: ReadonlyMap<string, number>,
-  outsidePartnerRules: OutsidePartnerRule[],
+  outsidePartnerGroups: OutsidePartnerGroup[],
 ): [number, number] {
   const indexById = new Map(ids.map((id, index) => [id, index]))
   let sideMismatches = 0
 
-  for (const rule of outsidePartnerRules) {
-    const siblingIndices = rule.siblingIds
+  for (const group of outsidePartnerGroups) {
+    const siblingIndices = group.siblingIds
       .map((id) => indexById.get(id))
       .filter((index): index is number => index !== undefined)
-    const outsiderIndex = indexById.get(rule.outsiderId)
-    if (
-      siblingIndices.length !== rule.siblingIds.length ||
-      outsiderIndex === undefined
-    ) {
-      continue
-    }
+    if (siblingIndices.length !== group.siblingIds.length) continue
 
     const siblingMin = siblingIndices.reduce(
       (minimum, index) => Math.min(minimum, index),
@@ -71,12 +61,18 @@ function getOrderScore(
     const siblingCenter =
       siblingIndices.reduce((total, index) => total + index, 0) /
       siblingIndices.length
-    const actualSide = outsiderIndex < siblingCenter ? -1 : 1
-    if (
-      (outsiderIndex > siblingMin && outsiderIndex < siblingMax) ||
-      actualSide !== rule.side
-    ) {
-      sideMismatches += 1
+
+    for (const rule of group.rules) {
+      const outsiderIndex = indexById.get(rule.outsiderId)
+      if (outsiderIndex === undefined) continue
+
+      const actualSide = outsiderIndex < siblingCenter ? -1 : 1
+      if (
+        (outsiderIndex > siblingMin && outsiderIndex < siblingMax) ||
+        actualSide !== rule.side
+      ) {
+        sideMismatches += 1
+      }
     }
   }
 
@@ -92,17 +88,17 @@ function isBetterOrder(
   candidate: string[],
   current: string[],
   originalIndex: ReadonlyMap<string, number>,
-  outsidePartnerRules: OutsidePartnerRule[],
+  outsidePartnerGroups: OutsidePartnerGroup[],
 ): boolean {
   const [candidateSideMismatches, candidateMovement] = getOrderScore(
     candidate,
     originalIndex,
-    outsidePartnerRules,
+    outsidePartnerGroups,
   )
   const [currentSideMismatches, currentMovement] = getOrderScore(
     current,
     originalIndex,
-    outsidePartnerRules,
+    outsidePartnerGroups,
   )
   if (candidateSideMismatches !== currentSideMismatches) {
     return candidateSideMismatches < currentSideMismatches
@@ -119,7 +115,7 @@ function isBetterOrder(
 function createOrderedRow(
   originalIds: string[],
   relations: RowRelation[],
-  outsidePartnerRules: OutsidePartnerRule[],
+  outsidePartnerGroups: OutsidePartnerGroup[],
 ): string[] {
   const originalIndex = new Map(originalIds.map((id, index) => [id, index]))
   const segmentById = new Map(originalIds.map((id) => [id, [id]]))
@@ -168,7 +164,7 @@ function createOrderedRow(
       secondOrder,
       firstOrder,
       originalIndex,
-      outsidePartnerRules,
+      outsidePartnerGroups,
     )
       ? secondOrder
       : firstOrder
@@ -180,7 +176,7 @@ function createOrderedRow(
   const orderedSegments = segments
     .map((segment) => {
       const reversed = [...segment].reverse()
-      return isBetterOrder(reversed, segment, originalIndex, outsidePartnerRules)
+      return isBetterOrder(reversed, segment, originalIndex, outsidePartnerGroups)
         ? reversed
         : segment
     })
@@ -299,32 +295,47 @@ export function arrangeFamilyGraphRows(
       },
     )
 
-    const outsidePartnerRules: OutsidePartnerRule[] = []
+    const outsidePartnerGroups: OutsidePartnerGroup[] = siblingGroups.map(
+      (siblingIds) => ({
+        siblingIds,
+        siblingIdSet: new Set(siblingIds),
+        originalCenter:
+          siblingIds.reduce(
+            (center, id) => center + (originalIndex.get(id) ?? 0),
+            0,
+          ) / siblingIds.length,
+        rules: [],
+      }),
+    )
+    const groupsByPersonId = new Map<string, OutsidePartnerGroup[]>()
+    for (const group of outsidePartnerGroups) {
+      for (const siblingId of group.siblingIds) {
+        const groups = groupsByPersonId.get(siblingId) ?? []
+        groups.push(group)
+        groupsByPersonId.set(siblingId, groups)
+      }
+    }
+
     for (const union of Object.values(data.unions)) {
       const [firstPartnerId, secondPartnerId] = union.partners
       const firstId = getGraphNodeId('person', firstPartnerId)
       const secondId = getGraphNodeId('person', secondPartnerId)
 
-      for (const siblingIds of siblingGroups) {
-        if (
-          siblingIds.includes(firstId) &&
-          !siblingIds.includes(secondId) &&
-          rowIds.has(secondId)
-        ) {
-          outsidePartnerRules.push({
-            siblingIds,
+      if (rowIds.has(secondId)) {
+        for (const group of groupsByPersonId.get(firstId) ?? []) {
+          if (group.siblingIdSet.has(secondId)) continue
+          group.rules.push({
             outsiderId: secondId,
-            side: getOutsideSide(siblingIds, secondId, originalIndex),
+            side: getOutsideSide(group.originalCenter, secondId, originalIndex),
           })
-        } else if (
-          siblingIds.includes(secondId) &&
-          !siblingIds.includes(firstId) &&
-          rowIds.has(firstId)
-        ) {
-          outsidePartnerRules.push({
-            siblingIds,
+        }
+      }
+      if (rowIds.has(firstId)) {
+        for (const group of groupsByPersonId.get(secondId) ?? []) {
+          if (group.siblingIdSet.has(firstId)) continue
+          group.rules.push({
             outsiderId: firstId,
-            side: getOutsideSide(siblingIds, firstId, originalIndex),
+            side: getOutsideSide(group.originalCenter, firstId, originalIndex),
           })
         }
       }
@@ -333,7 +344,7 @@ export function arrangeFamilyGraphRows(
     const orderedIds = createOrderedRow(
       originalIds,
       relations,
-      outsidePartnerRules,
+      outsidePartnerGroups,
     )
     orderedIds.forEach((id, index) => {
       const slot = slots[index]

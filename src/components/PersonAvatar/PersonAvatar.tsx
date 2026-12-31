@@ -4,10 +4,9 @@ import { Avatar } from '@mantine/core'
 interface PersonAvatarProps {
   name: string
   size: 'small' | 'large'
-  url: string | undefined
 }
 
-export function PersonAvatar({ name, size, url }: PersonAvatarProps): JSX.Element {
+export function PersonAvatar({ name, size }: PersonAvatarProps): JSX.Element {
   const avatarSize = size === 'small' ? 48 : 112
 
   return (
@@ -17,7 +16,6 @@ export function PersonAvatar({ name, size, url }: PersonAvatarProps): JSX.Elemen
       name={name}
       radius="xl"
       size={avatarSize}
-      src={url}
     />
   )
 }

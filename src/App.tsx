@@ -9,16 +9,13 @@ import './App.css'
 
 function App(): JSX.Element {
   const {
-    avatarUrls,
     familyData,
     isStandaloneViewer,
     notice,
     onCloseSelectedPerson,
     onExportFamily,
-    onFamilyFolderSelected,
-    onForgetSavedFamily,
+    onFamilyFileSelected,
     onSelectedPersonChange,
-    selectedAvatarUrl,
     selectedPerson,
     selectedPersonId,
     selectedRelatives,
@@ -51,8 +48,7 @@ function App(): JSX.Element {
                 <LocalDataControls
                   canExportFamily={Boolean(familyData)}
                   onExportFamily={onExportFamily}
-                  onFamilyFolderSelected={onFamilyFolderSelected}
-                  onForgetSavedFamily={onForgetSavedFamily}
+                  onFamilyFileSelected={onFamilyFileSelected}
                 />
               </Paper>
             </>
@@ -60,7 +56,6 @@ function App(): JSX.Element {
           {familyData && (
             <>
               <FamilyGraph
-                avatarUrls={avatarUrls}
                 data={familyData}
                 fullPage={isStandaloneViewer}
                 onSelectedPersonChange={onSelectedPersonChange}
@@ -68,7 +63,6 @@ function App(): JSX.Element {
               />
               {selectedPerson && selectedRelatives && (
                 <PersonDetails
-                  avatarUrl={selectedAvatarUrl}
                   onClose={onCloseSelectedPerson}
                   onSelectPerson={onSelectedPersonChange}
                   person={selectedPerson}
