@@ -1,5 +1,5 @@
 import type { JSX } from 'react'
-import { Button, FileButton, Group, Stack, Text } from '@mantine/core'
+import { Button, FileButton, Group } from '@mantine/core'
 
 interface LocalDataControlsProps {
   onFamilyFileSelected: (file: File | null) => void
@@ -35,18 +35,6 @@ export function LocalDataControls({
             Export standalone HTML
           </Button>
         </Group>
-        <Stack gap={2}>
-          <Text fw={600} size="sm">
-            Load a family or export an offline copy
-          </Text>
-          <Text c="dimmed" size="xs">
-            The HTML includes family details and is not encrypted.
-          </Text>
-          <Text c="dimmed" size="xs">
-            Imported data is not saved in this browser; select the JSON again
-            after reloading.
-          </Text>
-        </Stack>
       </Group>
     </section>
   )

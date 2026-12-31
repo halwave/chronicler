@@ -4,9 +4,7 @@
 
 A React application for visualizing and exploring family relationship node graphs.
 
-- **Public repo:** Contains only the application code, build tooling, documentation, and synthetic sample data.
-- **Private data:** Family records are selected from a local JSON file and loaded client-side.
-- **Browser storage:** Imported family data is held only in the active page session. The app does not save it to IndexedDB, localStorage, or another browser store; after reloading, users select the JSON file again. Standalone exports contain their own embedded family data.
+- **Data handling:** Imported family data is held in memory; standalone exports embed it.
 
 ## 2. Core Tech Stack
 
