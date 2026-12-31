@@ -11,6 +11,15 @@ export interface EmbeddedFamily {
   data: unknown
 }
 
+export function getEmbeddedFamilyText(): string | undefined {
+  if (typeof document === 'undefined') return undefined
+
+  const text = document
+    .getElementById(STANDALONE_FAMILY_ELEMENT_ID)
+    ?.textContent?.trim()
+  return text || undefined
+}
+
 export async function loadDevelopmentStandaloneTemplate(): Promise<string> {
   const response = await fetch('/__chronicler/standalone-template')
   if (!response.ok) {

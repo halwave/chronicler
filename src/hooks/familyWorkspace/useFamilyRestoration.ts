@@ -1,21 +1,17 @@
 import { useEffect, useRef } from 'react'
 import {
+  getEmbeddedFamilyText,
   parseEmbeddedFamily,
-  STANDALONE_FAMILY_ELEMENT_ID,
 } from '../../services/standaloneFamily.ts'
 import { toValidationIssue } from '../../services/errorService.ts'
-import type { FamilyNotice } from '../../types/familyNotice.ts'
+import type { FamilyNotice, PublishFamilyNotice } from '../../types/familyNotice.ts'
 import type { FamilyWorkspaceAction } from './workspaceState.ts'
-import { describeFamily, sampleData, sampleErrors, sampleResult } from './workspaceUtils.ts'
+import { describeFamily, sampleResult } from './workspaceUtils.ts'
 import { validateFamilyInput } from '../../data/loader.ts'
 
 interface UseFamilyRestorationOptions {
   dispatch: (action: FamilyWorkspaceAction) => void
-  publishNotice: (
-    kind: FamilyNotice['kind'],
-    message: string,
-    issues?: FamilyNotice['issues'],
-  ) => void
+  publishNotice: PublishFamilyNotice
 }
 
 export function useFamilyRestoration({
@@ -29,48 +25,45 @@ export function useFamilyRestoration({
     initialized.current = true
 
     function showDefaultFamily(): void {
-      if (sampleResult.success) {
-        publishNotice(
-          sampleResult.warnings.length > 0 ? 'warning' : 'success',
-          `${describeFamily(sampleResult.data)} loaded.`,
-          sampleResult.warnings,
-        )
-      } else {
+      if (!sampleResult.success) {
         publishNotice(
           'error',
           'Sample data validation failed.',
           sampleResult.errors,
         )
+        return
       }
+
+      dispatch({ type: 'family-loaded', data: sampleResult.data })
+      publishNotice(
+        sampleResult.warnings.length > 0 ? 'warning' : 'success',
+        `${describeFamily(sampleResult.data)} loaded.`,
+        sampleResult.warnings,
+      )
     }
 
     function showSampleFallback(
       message: string,
       issues: FamilyNotice['issues'],
     ): void {
-      if (sampleData) dispatch({ type: 'family-loaded', data: sampleData })
-      if (sampleData) {
-        publishNotice('warning', `${message} Showing the sample family.`, issues)
-      } else {
+      if (!sampleResult.success) {
         publishNotice(
           'error',
           `${message} Sample data could not be loaded.`,
-          [...issues, ...sampleErrors],
+          [...issues, ...sampleResult.errors],
         )
+        return
       }
+
+      dispatch({ type: 'family-loaded', data: sampleResult.data })
+      publishNotice('warning', `${message} Showing the sample family.`, issues)
     }
 
     function restoreFamily(): void {
       let fromEmbeddedExport = false
       try {
-        const embeddedText = document
-          .getElementById(STANDALONE_FAMILY_ELEMENT_ID)
-          ?.textContent?.trim()
+        const embeddedText = getEmbeddedFamilyText()
         fromEmbeddedExport = Boolean(embeddedText)
-        dispatch({
-          type: 'standalone-mode-changed',
-          isStandaloneViewer: fromEmbeddedExport,
-        })
 
         if (embeddedText) {
           const embedded = parseEmbeddedFamily(embeddedText)
@@ -94,7 +87,6 @@ export function useFamilyRestoration({
           return
         }
 
-        if (sampleData) dispatch({ type: 'family-loaded', data: sampleData })
         showDefaultFamily()
       } catch (error: unknown) {
         showSampleFallback(

@@ -6,3 +6,9 @@ export interface FamilyNotice {
   message: string
   issues: ValidationIssue[]
 }
+
+export type PublishFamilyNotice = (
+  kind: FamilyNotice['kind'],
+  message: string,
+  issues?: ValidationIssue[],
+) => void

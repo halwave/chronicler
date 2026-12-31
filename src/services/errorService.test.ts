@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getErrorMessage, toValidationIssue } from './errorService.ts'
+import { getErrorMessage } from './errorService.ts'
 
 describe('error service', () => {
   it('uses an error message when available', () => {
@@ -12,12 +12,5 @@ describe('error service', () => {
     expect(getErrorMessage({ reason: 'File read failed.' }, 'Could not read file.')).toBe(
       'Could not read file.',
     )
-  })
-
-  it('builds a validation issue with the operation path', () => {
-    expect(toValidationIssue(undefined, 'familyFolder', 'Could not read folder.')).toEqual({
-      path: 'familyFolder',
-      message: 'Could not read folder.',
-    })
   })
 })

@@ -1,10 +1,8 @@
 import type { JSX } from 'react'
 import {
-  Button,
   Divider,
   Drawer,
   Group,
-  List,
   Stack,
   Text,
   Title,
@@ -12,6 +10,8 @@ import {
 import type { Person } from '../../family/schema.ts'
 import type { PersonRelatives } from '../../functions/getPersonRelatives.ts'
 import { PersonAvatar } from '../PersonAvatar/PersonAvatar.tsx'
+import { PersonDetailSection } from './PersonDetailSection.tsx'
+import { PersonRelativeGroup } from './PersonRelativeGroup.tsx'
 
 interface PersonDetailsProps {
   onClose: () => void
@@ -74,18 +74,12 @@ export function PersonDetails({
           </Stack>
         </Group>
         {person.bio && (
-          <section>
-            <Text fw={600} mb="xs">
-              Biography
-            </Text>
+          <PersonDetailSection title="Biography">
             <Text style={{ whiteSpace: 'pre-wrap' }}>{person.bio}</Text>
-          </section>
+          </PersonDetailSection>
         )}
         {(person.primaryOccupation || person.secondaryOccupations?.length) && (
-          <section>
-            <Text fw={600} mb="xs">
-              Occupations
-            </Text>
+          <PersonDetailSection title="Occupations">
             {person.primaryOccupation && (
               <Text>
                 <Text span fw={600}>
@@ -102,28 +96,16 @@ export function PersonDetails({
                 {person.secondaryOccupations.join(', ')}
               </Text>
             )}
-          </section>
+          </PersonDetailSection>
         )}
         {hasPersonalDetails && relativeGroups.length > 0 && <Divider />}
         {relativeGroups.map(({ label, people }) => (
-          <section aria-label={label} key={label}>
-            <Text fw={600} mb="xs">
-              {label}
-            </Text>
-            <List listStyleType="none" spacing="xs">
-              {people.map((relative) => (
-                <List.Item key={relative.id}>
-                  <Button
-                    onClick={() => onSelectPerson(relative.id)}
-                    type="button"
-                    variant="subtle"
-                  >
-                    {relative.name}
-                  </Button>
-                </List.Item>
-              ))}
-            </List>
-          </section>
+          <PersonRelativeGroup
+            key={label}
+            label={label}
+            onSelectPerson={onSelectPerson}
+            people={people}
+          />
         ))}
       </Stack>
     </Drawer>

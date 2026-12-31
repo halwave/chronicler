@@ -11,7 +11,6 @@ import {
   getGraphNodeId,
   getUnionIdsWithChildren,
 } from '../functions/createFamilyGraph.ts'
-import { arrangeFamilyGraphRows } from './arrangeFamilyGraphRows.ts'
 import type {
   FamilyGraph,
   FamilyGraphEdge,
@@ -189,10 +188,10 @@ export async function layoutFamilyGraph(
       position: { x: layoutNode.x, y: layoutNode.y },
     }
   })
-  const arrangedNodes = arrangeFamilyGraphRows(data, positionedNodes)
+  const nodes = centerUnionNodes(data, positionedNodes, unionsWithChildren)
 
   return {
-    nodes: centerUnionNodes(data, arrangedNodes, unionsWithChildren),
-    edges: orientDirectPartnerEdges(graph.edges, arrangedNodes),
+    nodes,
+    edges: orientDirectPartnerEdges(graph.edges, nodes),
   }
 }
