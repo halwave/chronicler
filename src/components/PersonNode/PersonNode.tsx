@@ -26,7 +26,7 @@ export function PersonNode({ data, selected }: NodeProps<PersonGraphNode>): JSX.
     <Paper
       component="article"
       h="100%"
-      p="sm"
+      p="xs"
       radius="lg"
       shadow="sm"
       style={

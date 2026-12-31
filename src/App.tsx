@@ -68,6 +68,7 @@ function App(): JSX.Element {
                   people={familyData.people}
                   person={selectedPerson}
                   relatives={selectedRelatives}
+                  unions={familyData.unions}
                 />
               )}
             </>

@@ -3,7 +3,7 @@ import type { FamilyData } from './schema.ts'
 export interface PersonRelatives {
   biologicalParentIds: string[]
   otherParentIds: string[]
-  partnerIds: string[]
+  partners: { personId: string; unionIds: string[] }[]
   childIds: string[]
 }
 
@@ -13,7 +13,7 @@ export function getPersonRelatives(
 ): PersonRelatives {
   const biologicalParentIds = new Set<string>()
   const otherParentIds = new Set<string>()
-  const partnerIds = new Set<string>()
+  const partnerUnionIds = new Map<string, string[]>()
   const childIds = new Set<string>()
 
   for (const group of data.parentGroups) {
@@ -29,17 +29,24 @@ export function getPersonRelatives(
     }
   }
 
-  for (const union of Object.values(data.unions)) {
+  for (const [unionId, union] of Object.entries(data.unions)) {
     if (!union.partners.includes(personId)) continue
     for (const partnerId of union.partners) {
-      if (partnerId !== personId) partnerIds.add(partnerId)
+      if (partnerId === personId) continue
+
+      const unionIds = partnerUnionIds.get(partnerId) ?? []
+      unionIds.push(unionId)
+      partnerUnionIds.set(partnerId, unionIds)
     }
   }
 
   return {
     biologicalParentIds: [...biologicalParentIds],
     otherParentIds: [...otherParentIds],
-    partnerIds: [...partnerIds],
+    partners: [...partnerUnionIds].map(([partnerId, unionIds]) => ({
+      personId: partnerId,
+      unionIds,
+    })),
     childIds: [...childIds],
   }
 }

@@ -10,7 +10,10 @@ describe('get person relatives', () => {
 
     expect(relatives.biologicalParentIds).toEqual(['p1', 'p2'])
     expect(relatives.otherParentIds).toEqual([])
-    expect(relatives.partnerIds).toEqual(['p4', 'p5'])
+    expect(relatives.partners).toEqual([
+      { personId: 'p4', unionIds: ['u2'] },
+      { personId: 'p5', unionIds: ['u3'] },
+    ])
     expect(relatives.childIds).toEqual(['p6', 'p7'])
   })
 

@@ -100,7 +100,11 @@ export function createFamilyGraph(
       height: UNION_NODE_SIZE,
       selectable: false,
       focusable: false,
-      data: { status: union.status },
+      data: {
+        status: union.status,
+        startDate: union.startDate,
+        endDate: union.endDate,
+      },
     })
 
     for (const partnerId of union.partners) {

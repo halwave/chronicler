@@ -8,6 +8,8 @@ export interface PersonNodeData extends Record<string, unknown> {
 
 export interface UnionNodeData extends Record<string, unknown> {
   status: FamilyUnion['status']
+  startDate: FamilyUnion['startDate']
+  endDate: FamilyUnion['endDate']
 }
 
 export type PersonGraphNode = Node<PersonNodeData, 'person'>

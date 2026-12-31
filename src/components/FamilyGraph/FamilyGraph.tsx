@@ -9,7 +9,7 @@ import {
   type NodeTypes,
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import { Box, Center, Group, Paper, Stack, Text } from '@mantine/core'
+import { Box, Center, Group, Paper, Select, Stack, Text } from '@mantine/core'
 import type { FamilyData } from '../../services/family/schema.ts'
 import { layoutFamilyGraph } from '../../services/familyGraph/layoutFamilyGraph.ts'
 import type {
@@ -50,6 +50,9 @@ export function FamilyGraph({
   onSelectedPersonChange,
   selectedPersonId,
 }: FamilyGraphProps): JSX.Element {
+  const personOptions = Object.entries(data.people).map(
+    ([personId, person]) => ({ value: personId, label: person.name }),
+  )
   const [graphState, setGraphState] = useState<GraphState>({ status: 'loading' })
   const [nodes, setNodes, onNodesChange] = useNodesState<FamilyGraphNode>([])
   const [edges, setEdges, onEdgesChange] = useEdgesState<FamilyGraphEdge>([])
@@ -146,6 +149,19 @@ export function FamilyGraph({
                 ))}
               </Stack>
             </Paper>
+          </Panel>
+          <Panel position="top-right">
+            <Select
+              aria-label="Find a person"
+              clearable
+              data={personOptions}
+              onChange={onSelectedPersonChange}
+              placeholder="Find a person"
+              searchable
+              size="xs"
+              value={selectedPersonId}
+              w={240}
+            />
           </Panel>
           <GraphSelectionController selectedPersonId={selectedPersonId} />
         </ReactFlow>
